@@ -1,0 +1,44 @@
+name: 每日维护源
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 19 * * *'   # 北京时间 03:00
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  maintain:
+    # 机器人自己提交的变更不再触发一轮，避免死循环
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 重新镜像 TVBox 配置
+        run: python .github/build_tvbox.py
+
+      - name: 测活并剔除失效的 LibreTV 源
+        run: python .github/check_sources.py
+
+      - name: 提交变更
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet; then
+            echo "没有变化，跳过提交"
+            exit 0
+          fi
+          git add -A
+          git commit -m "自动维护：刷新 TVBox 配置 / 剔除失效源 ($(date -u +%F))"
+          git push
