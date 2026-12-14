@@ -25,11 +25,14 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 重新镜像 TVBox 配置
+      - name: 1. 重新镜像 TVBox 配置
         run: python .github/build_tvbox.py
 
-      - name: 测活并剔除失效的 LibreTV 源
+      - name: 2. 测活并剔除失效的 LibreTV 源
         run: python .github/check_sources.py
+
+      - name: 3. 自动补新源
+        run: python .github/discover_sources.py
 
       - name: 提交变更
         run: |
@@ -40,5 +43,5 @@ jobs:
             exit 0
           fi
           git add -A
-          git commit -m "自动维护：刷新 TVBox 配置 / 剔除失效源 ($(date -u +%F))"
+          git commit -m "自动维护：刷新 TVBox / 剔除失效源 / 补充新源 ($(date -u +%F))"
           git push
