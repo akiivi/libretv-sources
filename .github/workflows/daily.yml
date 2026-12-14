@@ -45,3 +45,11 @@ jobs:
           git add -A
           git commit -m "自动维护：刷新 TVBox / 剔除失效源 / 补充新源 ($(date -u +%F))"
           git push
+
+      - name: 4. 通知 jsDelivr 刷缓存
+        # @main 默认会缓存，提交后主动 clear，减少「改了但没生效」的等待
+        run: |
+          for f in libretv-sources.json tvbox.json; do
+            curl -s --max-time 30 "https://purge.jsdelivr.net/gh/akiivi/libretv-sources@main/$f" > /dev/null || true
+            echo "已请求刷新 $f"
+          done
