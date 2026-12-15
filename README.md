@@ -24,7 +24,7 @@
 | 备用① | `https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/libretv-sources/main/libretv-sources.json` | 无缓存最新，偶尔慢可能超时 |
 | 备用② | `https://testingcf.jsdelivr.net/gh/akiivi/libretv-sources@main/libretv-sources.json` | CDN 备胎 |
 
-登录密码：`012011`
+登录密码不写在公开页面，私下保存。
 
 ---
 
