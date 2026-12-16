@@ -1,7 +1,7 @@
 {
  "name": "akiivi 自用源",
  "version": 1,
- "snapshotDate": "2026-12-14",
+ "snapshotDate": "2026-12-16",
  "sources": [
   {
    "name": "虎牙资源",
@@ -270,6 +270,10 @@
   {
    "name": "魔都动漫",
    "url": "https://caiji.moduapi.cc/api.php/provide/vod/from/mdm3u8"
+  },
+  {
+   "name": "巨量",
+   "url": "https://api.juliang.live/api/provide/vod"
   }
  ],
  "liveSources": [
