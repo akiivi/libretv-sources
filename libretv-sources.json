@@ -1,7 +1,7 @@
 {
  "name": "akiivi 自用源",
  "version": 1,
- "snapshotDate": "2026-12-16",
+ "snapshotDate": "2026-12-17",
  "sources": [
   {
    "name": "虎牙资源",
@@ -274,6 +274,38 @@
   {
    "name": "巨量",
    "url": "https://api.juliang.live/api/provide/vod"
+  },
+  {
+   "name": "itv_04",
+   "url": "https://lzizy8.com/api.php/provide/vod"
+  },
+  {
+   "name": "itv_09",
+   "url": "https://dd.jzcbed.xyz/api.php/provide/vod"
+  },
+  {
+   "name": "itv_07",
+   "url": "https://api.changzhang.tv/api.php/provide/vod"
+  },
+  {
+   "name": "itv_02",
+   "url": "https://huyazy.net/api.php/provide/vod"
+  },
+  {
+   "name": "itv_06",
+   "url": "http://www.jisuziyuan.com/api.php/provide/vod"
+  },
+  {
+   "name": "itv_05",
+   "url": "http://caiji.jjzyapi.com/api.php/provide/vod"
+  },
+  {
+   "name": "itv_08",
+   "url": "http://dyttzy5.tv/api.php/provide/vod"
+  },
+  {
+   "name": "itv_03",
+   "url": "https://api.ukuapi88.com/api.php/provide/vod/from/ukm3u8"
   }
  ],
  "liveSources": [
