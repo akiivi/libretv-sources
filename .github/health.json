@@ -1,20 +1,14 @@
 {
- "http://ffzy1.tv/api.php/provide/vod": {
-  "fail": 1,
-  "kind": "vod",
-  "last_seen": "2026-12-18",
-  "name": "非凡资源"
- },
  "https://api.maoyanapi.top/api.php/provide/vod": {
-  "fail": 1,
+  "fail": 2,
   "kind": "vod",
-  "last_seen": "2026-12-18",
+  "last_seen": "2026-12-19",
   "name": "猫眼资源"
  },
  "https://www.qlys.cc/api.php/provide/vod": {
-  "fail": 2,
+  "fail": 3,
   "kind": "vod",
-  "last_seen": "2026-12-18",
+  "last_seen": "2026-12-19",
   "name": "麒麟资源"
  }
 }

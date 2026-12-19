@@ -1,7 +1,7 @@
 {
  "name": "akiivi 自用源",
  "version": 1,
- "snapshotDate": "2026-12-17",
+ "snapshotDate": "2026-12-19",
  "sources": [
   {
    "name": "虎牙资源",
@@ -90,10 +90,6 @@
   {
    "name": "红牛资源③",
    "url": "https://www.hongniuzy3.com/api.php/provide/vod"
-  },
-  {
-   "name": "麒麟资源",
-   "url": "https://www.qlys.cc/api.php/provide/vod"
   },
   {
    "name": "秒播资源",
@@ -306,6 +302,10 @@
   {
    "name": "itv_03",
    "url": "https://api.ukuapi88.com/api.php/provide/vod/from/ukm3u8"
+  },
+  {
+   "name": "itv_10",
+   "url": "https://hong.hgyx.vip/api.php/provide/vod"
   }
  ],
  "liveSources": [
