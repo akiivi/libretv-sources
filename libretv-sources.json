@@ -1,7 +1,7 @@
 {
  "name": "akiivi 自用源",
  "version": 1,
- "snapshotDate": "2026-12-19",
+ "snapshotDate": "2026-12-20",
  "sources": [
   {
    "name": "虎牙资源",
@@ -106,10 +106,6 @@
   {
    "name": "电影天堂",
    "url": "http://caiji.dyttzyapi.com/api.php/provide/vod"
-  },
-  {
-   "name": "猫眼资源",
-   "url": "https://api.maoyanapi.top/api.php/provide/vod"
   },
   {
    "name": "量子资源",

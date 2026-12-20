@@ -1,9 +1,15 @@
 {
  "https://api.maoyanapi.top/api.php/provide/vod": {
-  "fail": 2,
+  "fail": 3,
   "kind": "vod",
-  "last_seen": "2026-12-19",
+  "last_seen": "2026-12-20",
   "name": "猫眼资源"
+ },
+ "https://lovedan.net/api.php/provide/vod": {
+  "fail": 1,
+  "kind": "vod",
+  "last_seen": "2026-12-20",
+  "name": "艾旦影视"
  },
  "https://www.qlys.cc/api.php/provide/vod": {
   "fail": 3,
