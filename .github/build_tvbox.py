@@ -7,10 +7,11 @@
 
 源站更新后重跑本脚本即可同步，不用手工维护。
 
-额外：镜像完成后按 .github/tvbox_filter.json 做过滤——
+额外：镜像完成后先按 .github/tvbox_filter.json 做过滤——
   1) 名字/接口命中广告·赌博关键词的站点直接剔除（澳门娱乐城之类的坑）；
   2) ban_types 里的类型整体关闭（默认 0/1，即采集类 CMS 源，卡顿与片头广告的主因）；
   3) 如果放开了采集类，则逐个测活，超时或返回空列表的自动剔除。
+再按 .github/fast_sources.json 补“快线”：手工挑过的采集源，每次重建都实测延迟，慢的不进。
 过滤结果打印到日志，方便回看当天剔了什么。
 """
 import json, sys, time, urllib.parse, urllib.request
@@ -21,6 +22,7 @@ UPSTREAMS = [
 PROXY = "https://gh-proxy.com/https://raw.githubusercontent.com/{repo}/{branch}/{path}"
 OUT = "tvbox.json"
 RULES = ".github/tvbox_filter.json"
+FAST = ".github/fast_sources.json"
 UA = "Mozilla/5.0 (compatible; tvbox-mirror/1.0)"
 SAFE = "/-_.~!$&'()*+,;=:@"
 
@@ -132,10 +134,10 @@ def name_hit(s, rules):
 
 
 def cms_probe(s, cfg):
-    """给 type 0/1 的采集源发一次搜索请求，返回 (ok, 说明)。"""
+    """给 type 0/1 的采集源发一次搜索请求，返回 (ok, 说明, 耗时ms)。"""
     api = s.get("api") or ""
     if not api.startswith(("http://", "https://")):
-        return True, "非 http 接口，跳过"
+        return True, "非 http 接口，跳过", 0
     parts = urllib.parse.urlsplit(api)
     q = [(k, v) for k, v in urllib.parse.parse_qsl(parts.query, keep_blank_values=True)
          if k != "ac"]
@@ -144,16 +146,65 @@ def cms_probe(s, cfg):
                                    urllib.parse.urlencode(q), ""))
     t0 = time.time()
     try:
-        body = fetch(url, timeout=cfg.get("timeout", 8))
+        body = fetch(url, timeout=cfg.get("timeout", 8), retries=1)
     except Exception as e:
-        return False, "请求失败(%s)" % type(e).__name__
+        return False, "请求失败(%s)" % type(e).__name__, 0
     ms = int((time.time() - t0) * 1000)
     if not body.strip():
-        return False, "返回空"
+        return False, "返回空", ms
     has = ('"list"' in body) or ("<list" in body) or ("<video" in body)
-    if not has:
-        return False, "%dms 但没解析出列表" % ms
-    return True, "%dms 正常" % ms
+    if not has or '"list":[]' in body.replace(" ", ""):
+        return False, "%dms 但没解析出列表" % ms, ms
+    return True, "%dms 正常" % ms, ms
+
+
+def load_fast():
+    try:
+        with open(FAST, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
+
+
+def add_fast_pool(sites, rules, fast_cfg):
+    """把手工挑过的“快线”补进配置；每次重建都实测，慢的、挂的当场不进。
+
+    max_ms 是延迟门槛：只有在这一轮实测里跑进门槛的源才会写进 tvbox.json，
+    所以电视上不会出现“昨天快今天卡”的残留。
+    """
+    fast = load_fast()
+    if not fast or not fast.get("enabled", True):
+        return sites, []
+    max_ms = int(fast.get("max_ms", 2000))
+    check = fast.get("check") or {"timeout": 8, "keyword": "综艺"}
+    have = {(s.get("api") or "").rstrip("/") for s in sites}
+    names = {s.get("name") for s in sites}
+    out, skipped = [], []
+    for e in fast.get("sites", []):
+        api = (e.get("api") or "").rstrip("/")
+        if not api or api in have or e.get("name") in names:
+            continue
+        if name_hit(e, rules):
+            skipped.append((e.get("name"), "命中广告关键词"))
+            continue
+        ok, why, ms = cms_probe(e, check)
+        if not ok:
+            skipped.append((e.get("name"), why))
+            continue
+        if ms > max_ms:
+            skipped.append((e.get("name"), "%dms 超过门槛 %dms" % (ms, max_ms)))
+            continue
+        s = dict(e)
+        s.setdefault("type", 1)
+        s.setdefault("searchable", 1)
+        s.setdefault("timeout", 10)
+        out.append(s)
+        have.add(api)
+        names.add(s.get("name"))
+        print("  快线 + %-16s %s" % (s.get("name"), why))
+    for n, why in skipped:
+        print("  快线 - %-16s (%s)" % (n, why))
+    return sites + out, skipped
 
 
 def filter_cfg(cfg, rules):
@@ -182,7 +233,7 @@ def filter_cfg(cfg, rules):
             dropped.append((s.get("name"), "采集类站点(type %d)已整体关闭" % t))
             continue
         if check_on and site_type(s) in (0, 1):
-            ok, why = cms_probe(s, cms_cfg)
+            ok, why, _ms = cms_probe(s, cms_cfg)
             if not ok:
                 dropped.append((s.get("name"), "采集源测活失败:%s" % why))
                 continue
@@ -190,7 +241,9 @@ def filter_cfg(cfg, rules):
         survivors.append(s)
 
     cfg["sites"] = survivors
-    kept = survivors
+    # 补快线（保持过滤后的顺序：上游源在前，快线在后）
+    cfg["sites"], _fast_skipped = add_fast_pool(cfg["sites"], rules, cms_cfg)
+    kept = cfg["sites"]
 
     live_kws = rules.get("live_ban_keywords") or []
     lives, ldrop = [], []
