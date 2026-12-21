@@ -1,0 +1,18 @@
+{
+  "_说明": "手工挑的“快线”采集源。每次重建 tvbox.json 都会逐个实测：挂掉的、返回空列表的、耗时超过 max_ms 的当场不写入。",
+  "enabled": true,
+  "max_ms": 8000,
+  "_max_ms说明": "这是“存活门槛”，故意放宽，因为构建跑在 GitHub 美国机器上、跨洋访问国内接口本来就慢。真实速度是 2026-12-21 在用户家里实测的：电影天堂 0.4～0.7s / U酷 0.9～1.2s / 滴滴 1.2～1.8s / 金鹰 0.44～0.46s / 红牛 0.77～1.55s / 虎牙 0.58～1.34s。",
+  "check": {
+    "timeout": 12,
+    "keyword": "综艺"
+  },
+  "sites": [
+    { "key": "fast_dytt", "name": "⚡电影天堂┃快", "type": 1, "api": "http://dyttzy5.tv/api.php/provide/vod" },
+    { "key": "fast_uku", "name": "⚡U酷┃HLS", "type": 1, "api": "https://api.ukuapi88.com/api.php/provide/vod/from/ukm3u8" },
+    { "key": "fast_didi", "name": "⚡滴滴┃快", "type": 1, "api": "https://api.ddapi.cc/api.php/provide/vod" },
+    { "key": "fast_jinying", "name": "⚡金鹰┃HLS", "type": 1, "api": "http://jyzyapi.com/provide/vod/from/jinyingm3u8" },
+    { "key": "fast_hongniu", "name": "⚡红牛┃快", "type": 1, "api": "https://www.hongniuzy3.com/api.php/provide/vod" },
+    { "key": "fast_huya", "name": "⚡虎牙┃HLS", "type": 1, "api": "https://www.huyaapi.com/api.php/provide/vod/from/hym3u8" }
+  ]
+}
