@@ -6,9 +6,9 @@
   "name": "猫眼资源"
  },
  "https://lovedan.net/api.php/provide/vod": {
-  "fail": 1,
+  "fail": 2,
   "kind": "vod",
-  "last_seen": "2026-12-20",
+  "last_seen": "2026-12-21",
   "name": "艾旦影视"
  },
  "https://www.qlys.cc/api.php/provide/vod": {
