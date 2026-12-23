@@ -1,7 +1,7 @@
 {
  "name": "akiivi 自用源",
  "version": 1,
- "snapshotDate": "2026-12-20",
+ "snapshotDate": "2026-12-23",
  "sources": [
   {
    "name": "虎牙资源",
@@ -302,10 +302,6 @@
   {
    "name": "itv_10",
    "url": "https://hong.hgyx.vip/api.php/provide/vod"
-  },
-  {
-   "name": "小白牛逼",
-   "url": "https://gitee.com/xiaobainiubi666/vip/raw/main/xiaobai666.json"
   }
  ],
  "liveSources": [

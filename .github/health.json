@@ -1,4 +1,10 @@
 {
+ "http://ffzy1.tv/api.php/provide/vod": {
+  "fail": 1,
+  "kind": "vod",
+  "last_seen": "2026-12-23",
+  "name": "非凡资源"
+ },
  "https://api.maoyanapi.top/api.php/provide/vod": {
   "fail": 3,
   "kind": "vod",
@@ -6,16 +12,10 @@
   "name": "猫眼资源"
  },
  "https://gitee.com/xiaobainiubi666/vip/raw/main/xiaobai666.json": {
-  "fail": 2,
+  "fail": 3,
   "kind": "vod",
   "last_seen": "2026-12-23",
   "name": "小白牛逼"
- },
- "https://hong.hgyx.vip/api.php/provide/vod": {
-  "fail": 2,
-  "kind": "vod",
-  "last_seen": "2026-12-23",
-  "name": "itv_10"
  },
  "https://www.qlys.cc/api.php/provide/vod": {
   "fail": 3,
