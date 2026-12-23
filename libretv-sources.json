@@ -302,6 +302,10 @@
   {
    "name": "itv_10",
    "url": "https://hong.hgyx.vip/api.php/provide/vod"
+  },
+  {
+   "name": "小白牛逼",
+   "url": "https://gitee.com/xiaobainiubi666/vip/raw/main/xiaobai666.json"
   }
  ],
  "liveSources": [
