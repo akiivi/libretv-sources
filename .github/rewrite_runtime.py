@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""发布前最后一道闸：改写运行时资源 + 4K 层不丢站 + 数量守门 + 搜索降噪。
+"""发布前最后一道闸：改写运行时资源 + 4K 层不丢站 + 数量守门 + 搜索全开。
 
 做四件事：
 1. 把 `jar` / `spider`(fan.txt) / 远程 `js` / 直播列表里的上游地址（qist/tvbox）
@@ -9,9 +9,11 @@
 2. 4K 层永远不丢站：按 `.github/4k_sources.json` 的 pick 名单核对，缺哪个就从
    `.github/4k_snapshot.json` 补回哪个（不是“整层清零才补”，少一个也补）。
 3. 4K 层位置：`4k_first=true` 时整块顶到站点列表最前。
-4. 数量守门 + 搜索降噪：总站数低于 `min_sites`、或 4K 站少于 `min_4k`，直接退出码 1，
+4. 数量守门 + 搜索全开：总站数低于 `min_sites`、或 4K 站少于 `min_4k`，直接退出码 1，
    后面的“提交变更”步骤不会跑 —— 线上保持上一版，这就是自动回滚。
-   名字命中 `quiet_keywords` 的站设 searchable=0（站还在、能点开，只是不进全局搜索）。
+   `searchable_all=true` 时把每个内容站的 searchable/quickSearch 都置 1 —— 影视壳子
+   （FongMi / 影视仓 / NewTV）主要靠聚合搜索找片，站不进搜索就等于废了一半；
+   只有 `search_exclude` 里的纯入口站（配置中心、公告站）保持不参与搜索。
 
 配置在 `.github/publish.json`，改配置等于改线上行为，下一次构建生效。
 重复跑没有副作用。
@@ -47,7 +49,8 @@ DEFAULT_PUBLISH = {
     "min_sites": 60,
     "min_4k": 11,
     "4k_first": True,
-    "quiet_keywords": [],
+    "searchable_all": True,
+    "search_exclude": [],
 }
 
 
@@ -185,23 +188,32 @@ def settle_4k(sites, pick, pc):
     return merged, restored, block
 
 
-def quiet_sites(sites, kws, keep_names):
-    """把非电影向的站移出全局搜索：站还在、能点开，只是搜不到。"""
-    hit = []
-    if not kws:
-        return hit
+def tune_search(sites, pc):
+    """让每个内容站都参与聚合搜索。
+
+    影视壳子（FongMi / 影视仓 / NewTV）找片主要靠全局搜索：站不进搜索，用户除了
+    手动点进站里翻分类就没别的入口。上游给的 searchable=0 里，一半是纯入口站
+    （配置中心、公告站），另一半其实是内容站（网盘直连那 5 个），后者必须打开，
+    否则 4K 网盘在搜索里根本不出现。
+    """
+    on, off = [], []
+    if not pc.get("searchable_all", True):
+        return on, off
+    exclude = set(pc.get("search_exclude") or [])
     for s in sites:
         name = s.get("name") or ""
-        if name in keep_names:
+        if name in exclude:
+            if s.get("searchable") != 0 or s.get("quickSearch") != 0:
+                s["searchable"] = 0
+                s["quickSearch"] = 0
+                off.append(name)
             continue
-        if not any(k and k in name for k in kws):
+        if s.get("searchable") == 1 and s.get("quickSearch") == 1:
             continue
-        if s.get("searchable") == 0 and s.get("quickSearch") == 0:
-            continue
-        s["searchable"] = 0
-        s["quickSearch"] = 0
-        hit.append(name)
-    return hit
+        s["searchable"] = 1
+        s["quickSearch"] = 1
+        on.append(name)
+    return on, off
 
 
 def main():
@@ -243,8 +255,8 @@ def main():
     sites, restored, block = settle_4k(sites, pick, pc)
     cfg["sites"] = sites
 
-    # ---- 3. 搜索降噪 ----
-    quieted = quiet_sites(sites, pc.get("quiet_keywords") or [], set(pick))
+    # ---- 3. 搜索全开：内容站都进聚合搜索 ----
+    on, off = tune_search(sites, pc)
 
     # ---- 4. 数量守门：不合格就退出，让工作流失败，线上保上一版 ----
     bad = []
@@ -269,10 +281,13 @@ def main():
           % (MINE, n_spider, n_jar, n_js, n_ext, n_live))
     print("4K 层：%d/%d 站就位%s" % (len(block), len(pick),
                                   ("，本日从快照补回：" + "、".join(restored)) if restored else "，无缺失"))
-    if quieted:
-        print("搜索降噪：%d 站不进全局搜索（%s%s）" % (
-            len(quieted), "、".join(quieted[:6]), "…" if len(quieted) > 6 else ""))
-    print("站点 %d 个 / 直播 %d 条" % (len(sites), len(cfg.get("lives") or [])))
+    if on:
+        print("搜索全开：%d 站补进聚合搜索（%s%s）" % (
+            len(on), "、".join(on[:6]), "…" if len(on) > 6 else ""))
+    if off:
+        print("搜索排除：%d 个纯入口站不参与搜索（%s）" % (len(off), "、".join(off)))
+    n_search = sum(1 for s in sites if s.get("searchable") == 1)
+    print("站点 %d 个 / 直播 %d 条，其中 %d 个参与全局搜索" % (len(sites), len(cfg.get("lives") or []), n_search))
     return 0
 
 
