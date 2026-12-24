@@ -12,7 +12,30 @@
 | 备用① | `https://gcore.jsdelivr.net/gh/akiivi/libretv-sources@main/tvbox.json` | CDN 加速，可能延迟几小时 |
 | 备用② | `https://fastly.jsdelivr.net/gh/akiivi/libretv-sources@main/tvbox.json` | 同上 |
 
-76 个站点 + 16 个直播源，含玩偶哥哥、聚玩盒子等 4K 弹幕类 spider 站。
+109 个站点 + 16 个直播源。**首页最前面是 4K 层（39 个站）**，后面才是原有的 Guard 站与采集快线。
+
+---
+
+## 🔥 4K 层（首页置顶那一段）
+
+首页第 2 个站往后，全是 4K：免扫 4K → 蓝光直连 → 4K 网盘分享 → 网盘直连 → 4K 原盘磁力。清单在 `.github/4k_sources.json`，来源是 `niubihu1/tvbox` 精选过来的，每条都做过兼容性核对。
+
+这片区域和原来的站点**用的是两个不同的爬虫内核**，互不干扰：
+
+| | 原来的 Guard 站 | 4K 层 |
+| --- | --- | --- |
+| 走哪个 jar | 全局 `spider`：`qist/tvbox/jar/fan.txt` | 每条自己带 `jar`：`qist/tvbox/jar/spider.jar` |
+| 类名 | `csp_AppTTGuard` 这类 Guard 变体 | `csp_PanWebShare`、`csp_4KZhinan`、`csp_AiPan` 这类标准类 |
+| 数量 | 70 个 | 39 个 |
+
+技术上靠的是播放器的**站点级 jar**：FongMi 的 `Site.objectFrom()` 里一句 `if (site.jar.isEmpty()) site.jar = spider`，写了 jar 的站走自己的内核，没写的还是走 fan.txt。所以加 4K 站不用换全局 spider，老站一个都不受影响。
+
+**两个要注意的地方：**
+
+1. **网盘类 4K 站要先授权。** 点开首页的「🐯牛虎 ┃ 配置中心」，用手机对应网盘 App 扫码登录一次（阿里/夸克/UC），之后 4K 原画才有正片；不授权只能看到海报。标「免扫4K」的不用授权，开箱即播。
+2. **`spider.jar` 得是播放器认的版本。** 站点级 jar 是 FongMi / 影视仓 / 月光宝盒 这类主流壳支持的写法；很老的盒子壳可能会忽略 `jar` 字段，那样这 39 个站会报错，其它站照旧能用。
+
+想加减 4K 站：改 `.github/4k_sources.json` 的 `pick` 名单（只写站名，站点定义每次从上游取，站方换域名不用管）。名单里的站必须能在 `source` 那份配置里找到、且类名在 `allowlist_from` 的白名单里，否则构建时会被跳过并打印原因。不想用整层，把 `enabled` 改成 `false` 即可。
 
 ---
 
@@ -52,7 +75,7 @@ LibreTV 是浏览器里跑的（hls.js 软解），TVBox 是安卓原生播放�
 
 `.github/workflows/daily.yml` 跑三步，跑完自动提交：
 
-1. **跟上游** — `build_tvbox.py` 从 `qist/tvbox` 重新拉配置，把 `./js/xxx.js`、`./jar/fan.txt` 这类相对路径改写成结对地址，中文文件名做百分号编码（不编码 gh-proxy 直接返回 400）。
+1. **跟上游** — `build_tvbox.py` 从 `qist/tvbox` 重新拉配置，把 `./js/xxx.js`、`./jar/fan.txt` 这类相对路径改写成结对地址，中文文件名做百分号编码（不编码 gh-proxy 直接返回 400）。最后再把 `.github/4k_sources.json` 的 4K 层插到首页——插之前会先拉 `qist` 那两份配置核对类名，这个 jar 里没有的类直接跳过，不会塞出死站。
 2. **剔死源** — `check_sources.py` 每条试 2 轮，**连续 3 天不通才剔除**；剔除的进观察名单，每天继续探，一恢复自动加回来。记账在 `.github/health.json`。
 3. **补新源** — `discover_sources.py` 从 5 个公开源清单收集候选，按「域名 + 路径」去重（忽略 http/https、`api.php`、`/at/json` 这些差异），测活通过的才收，总量封顶 90。
 
