@@ -6,13 +6,15 @@
 
 ## 📺 电视端：TVBox / FongMi / 影视仓
 
-| 用途 | 订阅地址 | 特点 |
+| 用途 | 订阅地址 | 实测（2026-12-24 家宽） |
 | --- | --- | --- |
-| **主地址** | `https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/libretv-sources/main/tvbox.json` | 无缓存，改完立刻生效 |
-| 备用① | `https://gcore.jsdelivr.net/gh/akiivi/libretv-sources@main/tvbox.json` | CDN 加速，可能延迟几小时 |
-| 备用② | `https://fastly.jsdelivr.net/gh/akiivi/libretv-sources@main/tvbox.json` | 同上 |
+| **主地址** | `https://gh-proxy.org/https://raw.githubusercontent.com/akiivi/libretv-sources/main/tvbox.json` | 200 / 0.87s / 20.6KB，无缓存，改完立刻生效 |
+| 备用① | `https://fastly.jsdelivr.net/gh/akiivi/libretv-sources@main/tvbox.json` | 200 / 0.38s，最快，但 CDN 可能延迟几小时 |
+| 备用② | `https://gcore.jsdelivr.net/gh/akiivi/libretv-sources@main/tvbox.json` | 200 / 3.07s，同上会延迟 |
 
 83 个站点 + 16 个直播源 = 原有采集/spider 站 70 个 + **13 个真 4K 层**（网盘原盘、网盘直连、磁力，能出单片 20G+ 那一类）。
+
+> ⚠️ 旧的 `gh-proxy.com` 那条别用：它会缓存旧版本，实测拿到的是上一版的 109 站（31.7KB）而不是最新的 83 站（20.6KB）。换成上面的 `gh-proxy.org` 同路径就没这个问题。
 
 ---
 
@@ -43,11 +45,13 @@
 
 ## 💻 网页端：LibreTV
 
-| 用途 | 订阅地址 | 特点 |
+| 用途 | 订阅地址 | 实测（2026-12-24 家宽） |
 | --- | --- | --- |
-| **主地址** | `https://gcore.jsdelivr.net/gh/akiivi/libretv-sources@main/libretv-sources.json` | CDN 稳，可能延迟几小时 |
-| 备用① | `https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/libretv-sources/main/libretv-sources.json` | 无缓存最新，偶尔慢可能超时 |
-| 备用② | `https://testingcf.jsdelivr.net/gh/akiivi/libretv-sources@main/libretv-sources.json` | CDN 备胎 |
+| **主地址** | `https://gcore.jsdelivr.net/gh/akiivi/libretv-sources@main/libretv-sources.json` | 200 / 0.92s / 7.9KB 完整 |
+| 备用① | `https://fastly.jsdelivr.net/gh/akiivi/libretv-sources@main/libretv-sources.json` | 200 / 0.48s，最快 |
+| 备用② | `https://testingcf.jsdelivr.net/gh/akiivi/libretv-sources@main/libretv-sources.json` | 200 / 1.08s |
+
+> LibreTV 不要用 gh-proxy 类加速：实测会被截断（7778B，只有完整文件的 99%），LibreTV 内置超时又只有 8 秒，拉不全就是白名单解析失败。
 
 登录密码不写在公开页面，私下保存。
 
@@ -56,7 +60,7 @@
 ## ⚠️ 使用注意
 
 1. **两个地址不能混用。** LibreTV 读不了 `tvbox.json`，TVBox 也读不了 `libretv-sources.json`。
-2. **jsDelivr 的 `@main` 有缓存**，最长可能压 12 小时。所以 TVBox 那份主地址用 `gh-proxy` 直连，永远是最新的；LibreTV 因为内置超时只有 8 秒，`gh-proxy` 偶尔会超时，所以主地址给了 CDN。
+2. **jsDelivr 的 `@main` 有缓存**，最长可能压 12 小时；想要“改完立刻生效”用 gh-proxy.org 那条。
 3. 想强制刷新 CDN 缓存，浏览器打开：`https://purge.jsdelivr.net/gh/akiivi/libretv-sources@main/文件名`
 
 ---
