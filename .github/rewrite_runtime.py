@@ -6,7 +6,7 @@
 上游哪天删库、改名、换分支，订阅里的站就全起不来。这里统一改指向本账号的 fork，
 上游没了也照样能拉。
 
-两条线路分开：小文本（js）走 gh-proxy.com；大二进制（jar / fan.txt）走 ghproxy.net
+两条线路分开：小文本（js / list.txt / radio.txt）走 gh-proxy.com；大二进制（jar / fan.txt）走 ghproxy.net
 ——实测 gh-proxy.com 拉 1.77MB 的 jar 只有 9-12KB/s，播放器会超时下不完。
 重复跑没有副作用：已经是自己 fork 的地址不会再被改写。
 """
@@ -143,7 +143,7 @@ def main():
         print("[warn] 没找到 %s，跳过" % OUT)
         return 0
 
-    n_spider = n_jar = n_js = n_ext = 0
+    n_spider = n_jar = n_js = n_ext = n_live = 0
     old = cfg.get("spider") or ""
     cfg["spider"] = fix(old)
     if cfg["spider"] != old:
@@ -164,14 +164,18 @@ def main():
         if s.get("ext") is not None:
             s["ext"], n_ext = walk(s["ext"], n_ext)
 
+    # 直播列表（list.txt / radio.txt）也是运行时才拉的上游文件，一起改
+    if cfg.get("lives") is not None:
+        cfg["lives"], n_live = walk(cfg["lives"], 0)
+
     cfg, n_kept, n_back = keep_4k(cfg)
 
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(cfg, f, ensure_ascii=False, separators=(",", ":"))
         f.write("\n")
 
-    print("运行时资源改指 %s：spider %d 条，站点级 jar %d 条，远程 js %d 条，ext 内 %d 处"
-          % (MINE, n_spider, n_jar, n_js, n_ext))
+    print("运行时资源改指 %s：spider %d 条，站点级 jar %d 条，远程 js %d 条，ext 内 %d 处，直播 %d 条"
+          % (MINE, n_spider, n_jar, n_js, n_ext, n_live))
     print("4K 层：快照 %d 个站，本次补回 %d 个" % (n_kept or n_back, n_back))
     return 0
 
