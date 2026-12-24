@@ -1,10 +1,4 @@
 {
- "https://api.apibdzy.com/api.php/provide/vod": {
-  "fail": 2,
-  "kind": "vod",
-  "last_seen": "2026-12-24",
-  "name": "百度云资源"
- },
  "https://api.maoyanapi.top/api.php/provide/vod": {
   "fail": 3,
   "kind": "vod",
