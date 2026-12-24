@@ -12,7 +12,8 @@
   2) ban_types 里的类型整体关闭（默认 0/1，即采集类 CMS 源，卡顿与片头广告的主因）；
   3) 如果放开了采集类，则逐个测活，超时或返回空列表的自动剔除。
 再按 .github/fast_sources.json 补“快线”：手工挑过的采集源，每次重建都实测延迟，慢的不进。
-过滤结果打印到日志，方便回看当天剔了什么。
+最后按 .github/4k_sources.json 补“4K 层”：4K 网盘/蓝光站，每条挂站点级 jar（不动全局 spider），
+类名先跟目标 jar 核对一遍，对不上的不进。过滤结果打印到日志，方便回看当天剔了什么。
 """
 import json, sys, time, urllib.parse, urllib.request
 
@@ -23,6 +24,7 @@ PROXY = "https://gh-proxy.com/https://raw.githubusercontent.com/{repo}/{branch}/
 OUT = "tvbox.json"
 RULES = ".github/tvbox_filter.json"
 FAST = ".github/fast_sources.json"
+FOURK = ".github/4k_sources.json"
 UA = "Mozilla/5.0 (compatible; tvbox-mirror/1.0)"
 SAFE = "/-_.~!$&'()*+,;=:@"
 
@@ -207,6 +209,125 @@ def add_fast_pool(sites, rules, fast_cfg):
     return sites + out, skipped
 
 
+def load_4k():
+    try:
+        with open(FOURK, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
+
+
+def jar_allowlist(cfg4k):
+    """这个 jar 里到底有哪些 csp_ 类？不猜、不硬编码。
+
+    办法：拉 qist 自家那几份配置，只认 spider 里 md5 与目标 jar 完全相同的，
+    把其中真正在用的 csp_ 类名当白名单——这类名能跑，就说明类在 jar 里。
+    qist 哪天换 jar、改类名，白名单自动跟着变，不会留下一堆 ClassNotFound。
+    """
+    md5 = ((cfg4k.get("jar") or {}).get("md5") or "").lower()
+    allow = set()
+    for url in cfg4k.get("allowlist_from") or []:
+        try:
+            c = json.loads(fetch(url, timeout=20, retries=2))
+        except Exception as e:
+            print("  [warn] 4K 类清单拉取失败 %s (%s)" % (url, type(e).__name__))
+            continue
+        if md5 and md5 not in (c.get("spider") or "").lower():
+            print("  [warn] 4K 类清单 %s 指向的不是目标 jar，跳过" % url)
+            continue
+        for s in c.get("sites", []):
+            api = s.get("api") or ""
+            if api.startswith("csp_"):
+                allow.add(api)
+    return allow
+
+
+def add_4k_pool(sites, rules, cfg4k):
+    """把 4K 站插进首页；每条挂站点级 jar，全局 spider 一点不动。
+
+    FongMi 的 Site.objectFrom 是 `if(site.jar.isEmpty()) site.jar = spider`，
+    所以写了 jar 的站走自己的 jar，没写的老站还是走 fan.txt，两套内核并存。
+    宁缺毋滥：类名对不上、名字命中广告词、和已有站重复的，一律不进。
+    """
+    if not cfg4k or not cfg4k.get("enabled", True):
+        return sites, []
+    jar = cfg4k.get("jar") or {}
+    jurl, jmd5 = jar.get("url") or "", jar.get("md5") or ""
+    if not jurl:
+        print("  [warn] 4K 层没配 jar，本次跳过")
+        return sites, []
+    allow = jar_allowlist(cfg4k)
+    if not allow:
+        print("  [warn] 拿不到 4K 类清单，本次跳过（宁可少加，也不加出一堆死站）")
+        return sites, []
+    src = cfg4k.get("source") or ""
+    if not src:
+        print("  [warn] 4K 层没配 source，本次跳过")
+        return sites, []
+    try:
+        src_cfg = json.loads(fetch(src, timeout=25, retries=2))
+    except Exception as e:
+        print("  [warn] 4K 源清单拉取失败(%s)，本次跳过；原有站点不受影响" % type(e).__name__)
+        return sites, []
+    by_name = {s.get("name"): s for s in src_cfg.get("sites", [])}
+    jar_str = jurl + (";md5;" + jmd5 if jmd5 else "")
+    # 去重只按 key/名字：同一个类能撑很多个站（PanWebShare 一个类带 20 多个网盘站），
+    # 用 api 去重会把这些全砍掉，那是错的。
+    have_key = {s.get("key") or s.get("name") for s in sites}
+    have_name = {s.get("name") for s in sites}
+    have_sig = {(s.get("api"), str(s.get("ext"))) for s in sites}
+    out, skipped = [], []
+    for name in cfg4k.get("pick") or []:
+        e = by_name.get(name)
+        if not e:
+            skipped.append((name, "上游清单里已经没有这个站"))
+            continue
+        api = e.get("api") or ""
+        key = e.get("key") or name
+        if api not in allow:
+            skipped.append((name, "类 %s 不在该 jar 内" % api))
+            continue
+        if key in have_key or name in have_name or (api, str(e.get("ext"))) in have_sig:
+            skipped.append((name, "和已有站重复"))
+            continue
+        kw = name_hit(e, rules)
+        if kw:
+            skipped.append((name, "命中广告关键词:%s" % kw))
+            continue
+        s = dict(e)
+        s["name"] = name
+        s["jar"] = jar_str
+        s.setdefault("type", 3)
+        s.setdefault("searchable", 1)
+        s.setdefault("quickSearch", 1)
+        s.setdefault("timeout", 10)
+        out.append(s)
+        have_key.add(key)
+        have_name.add(name)
+        have_sig.add((api, str(e.get("ext"))))
+
+    if out:
+        if (cfg4k.get("position") or "front").lower() == "front":
+            # 首页 indexs=1 的置顶站留在最前，4K 层紧跟其后
+            i = 0
+            for s in sites:
+                try:
+                    top = int(s.get("indexs") or 0) == 1
+                except (TypeError, ValueError):
+                    top = False
+                if not top:
+                    break
+                i += 1
+            sites = sites[:i] + out + sites[i:]
+        else:
+            sites = sites + out
+
+    print("4K 层：+%d 站（该 jar 可用类 %d 个）" % (len(out), len(allow)))
+    for n, why in skipped:
+        print("  4K - %-16s (%s)" % (n, why))
+    return sites, skipped
+
+
 def filter_cfg(cfg, rules):
     sites = cfg.get("sites", [])
     kept, dropped = [], []
@@ -243,6 +364,8 @@ def filter_cfg(cfg, rules):
     cfg["sites"] = survivors
     # 补快线（保持过滤后的顺序：上游源在前，快线在后）
     cfg["sites"], _fast_skipped = add_fast_pool(cfg["sites"], rules, cms_cfg)
+    # 4K 层放在最后一步：此时站点已去重、已过滤，插入时再做一次严格核对
+    cfg["sites"], _k4_skipped = add_4k_pool(cfg["sites"], rules, load_4k())
     kept = cfg["sites"]
 
     live_kws = rules.get("live_ban_keywords") or []
