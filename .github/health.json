@@ -1,6 +1,6 @@
 {
  "https://api.apibdzy.com/api.php/provide/vod": {
-  "fail": 1,
+  "fail": 2,
   "kind": "vod",
   "last_seen": "2026-12-24",
   "name": "百度云资源"
