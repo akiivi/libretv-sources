@@ -8,13 +8,15 @@
 
 | 用途 | 订阅地址 | 实测（2026-12-24 家宽） |
 | --- | --- | --- |
-| **主地址** | `https://gh-proxy.org/https://raw.githubusercontent.com/akiivi/libretv-sources/main/tvbox.json` | 200 / 0.87s / 20.6KB，无缓存，改完立刻生效 |
-| 备用① | `https://fastly.jsdelivr.net/gh/akiivi/libretv-sources@main/tvbox.json` | 200 / 0.38s，最快，但 CDN 可能延迟几小时 |
-| 备用② | `https://gcore.jsdelivr.net/gh/akiivi/libretv-sources@main/tvbox.json` | 200 / 3.07s，同上会延迟 |
+| **主地址** | `https://ghproxy.net/https://raw.githubusercontent.com/akiivi/libretv-sources/main/tvbox.json` | 200 / 1.6s / 20.1KB，实测提交后立刻拿到新版 |
+| 备用① | `https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/libretv-sources/main/tvbox.json` | 200 / 0.15s，最快，但边缘节点可能压旧版 |
+| 备用② | `https://gh-proxy.org/https://raw.githubusercontent.com/akiivi/libretv-sources/main/tvbox.json` | 200 / 0.9s，**有缓存**：实测提交 10 分钟后仍返回旧版 |
+| 备用③ | `https://fastly.jsdelivr.net/gh/akiivi/libretv-sources@main/tvbox.json` | 200 / 0.38s，CDN 可能延迟几小时 |
+| 备用④ | `https://gcore.jsdelivr.net/gh/akiivi/libretv-sources@main/tvbox.json` | 200 / 3.07s，同上会延迟 |
 
 83 个站点 + 16 个直播源 = 原有采集/spider 站 70 个 + **13 个真 4K 层**（网盘原盘、网盘直连、磁力，能出单片 20G+ 那一类）。**81 个站参与全局搜索**（只有「【神秘的哥哥们】」和「配置中心」这两个纯入口站不进搜索），见下面「搜索」。
 
-> ⚠️ 旧的 `gh-proxy.com` 那条别用：它会缓存旧版本，实测拿到的是上一版的 109 站（31.7KB）而不是最新的 83 站（20.6KB）。换成上面的 `gh-proxy.org` 同路径就没这个问题。
+> ⚠️ 所有加速线路都有边缘缓存，只是长短不同：改完立刻看，可能拿到的还是上一版（今天实测过 gh-proxy.org 提交 10 分钟后仍给旧版）。箱子里看着没变，就换表里另一条地址重载，或过几分钟再试。想强制刷 jsDelivr 那条，打开 `https://purge.jsdelivr.net/gh/akiivi/libretv-sources@main/tvbox.json`。
 
 ---
 
@@ -72,7 +74,7 @@
 ## ⚠️ 使用注意
 
 1. **两个地址不能混用。** LibreTV 读不了 `tvbox.json`，TVBox 也读不了 `libretv-sources.json`。
-2. **jsDelivr 的 `@main` 有缓存**，最长可能压 12 小时；想要“改完立刻生效”用 gh-proxy.org 那条。
+2. **jsDelivr 的 `@main` 有缓存**，最长可能压 12 小时；想要“改完立刻生效”用 ghproxy.net 那条。
 3. 想强制刷新 CDN 缓存，浏览器打开：`https://purge.jsdelivr.net/gh/akiivi/libretv-sources@main/文件名`
 
 ### 搜索：全开，一个站都不藏
