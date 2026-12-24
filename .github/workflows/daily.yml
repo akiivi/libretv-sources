@@ -28,6 +28,11 @@ jobs:
       - name: 1. 重新镜像 TVBox 配置
         run: python .github/build_tvbox.py
 
+      - name: 1.5 运行时资源改指自己的 fork（jar / fan.txt / js）
+        # jar 与 fan.txt 指向 akiivi/tvbox（自己的 fork），上游 qist/tvbox 删库也不影响播放；
+        # 同时给 4K 层做快照兜底：上游清单拉不到时用上一份的 4K 站补回来。
+        run: python .github/rewrite_runtime.py
+
       - name: 2. 测活并剔除失效的 LibreTV 源
         run: python .github/check_sources.py
 
