@@ -1,6 +1,6 @@
 # 影视订阅地址（LibreTV、TVBox）· 自动更新
 
-两个订阅文件，一个给电视 TVBox，一个给 LibreTV 网页端。**地址直接复制，不用改。**
+两个主订阅文件，一个给电视 TVBox，一个给 LibreTV 网页端；另有三个可选分片（多仓 / 4K 专线 / 电影专线）。**地址直接复制，不用改。**
 
 ---
 
@@ -57,6 +57,36 @@
 
 ---
 
+## 🧩 多仓：一条地址，五路切换
+
+上面那张表是**单仓**（一个文件 = 全部 83 站）。想在壳子里直接切「只看 4K」「只看电影」，用多仓：
+
+| 用途 | 地址 |
+| --- | --- |
+| **多仓（推荐）** | `https://ghproxy.net/https://raw.githubusercontent.com/akiivi/libretv-sources/main/multi.json` |
+| 多仓备用 | `https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/libretv-sources/main/multi.json` |
+
+填进去后，壳子的「设置 → 配置 / 线路」里会出现 5 条，点一下就切：
+
+- 🏠 **全部 83 站（主仓）** — 就是原来的 `tvbox.json`，什么都不少
+- 🔥 **4K 专线 13 站** — 只有那 13 个真 4K 网盘/磁力站，第一屏全是单片 20G+ 那一类
+- 🎬 **电影专线 54 站** — 13 个 4K 站 + 41 个电影向采集站；动漫 / 少儿 / 听书 / 广播 / 直播 / 教学 / MV 不放进这一路
+- 🔁 全部（备用线 `gh-proxy.com`）、🔥 4K（备用线）
+
+分片也可以单独填（不想要多仓界面时）：
+
+| 分片 | 地址 |
+| --- | --- |
+| 只要 4K | `https://ghproxy.net/https://raw.githubusercontent.com/akiivi/libretv-sources/main/4k.json` |
+| 只要电影向 | `https://ghproxy.net/https://raw.githubusercontent.com/akiivi/libretv-sources/main/movie.json` |
+| 备用线把域名换成 `https://gh-proxy.com/` | 路径不变 |
+
+**没有删站。** `tvbox.json` 仍然是 83 站一个没少，分片只是同一批站点定义换了个入口：站点整块复制、`ext`/`jar`/`spider` 原样带走，跟主仓同源同版。少了哪个站，主仓里一定还在。
+
+**代价说清楚**：分片是“更窄”，不是“更全”。4K 专线的搜索范围就只有那 13 个站，想搜全站切回主仓；电影专线砍掉的 29 个是动漫/少儿/听书/广播/直播/教学类，要听书看球也是切主仓。4K 专线第一位保留了「🐯牛虎 ┃ 配置中心」，因为网盘直连那 5 个站要先在那儿扫码授权一次才有正片。
+
+---
+
 ## 💻 网页端：LibreTV
 
 | 用途 | 订阅地址 | 实测（2026-12-24 家宽） |
@@ -103,12 +133,13 @@ LibreTV 是浏览器里跑的（hls.js 软解），TVBox 是安卓原生播放�
 
 ## 自动维护（每天北京时间 03:00，也支持手动触发）
 
-`.github/workflows/daily.yml` 跑四步，跑完自动提交：
+`.github/workflows/daily.yml` 跑五步，跑完自动提交：
 
 1. **跟上游** — `build_tvbox.py` 从 `qist/tvbox` 重新拉配置，把 `./js/xxx.js`、`./jar/fan.txt` 这类相对路径改写成结对地址，中文文件名做百分号编码（不编码 gh-proxy 直接返回 400）；再按 `.github/4k_sources.json` 把 4K 层插到首页最前。
 2. **改指自己的仓库 + 兜底** — `rewrite_runtime.py` 把播放器运行时要拉的 `jar` / `fan.txt` / 远程 `js` / 直播列表全部从 `qist/tvbox` 改成自己的 fork `akiivi/tvbox`（jar、fan.txt 走 ghproxy.net，小文本走 gh-proxy.com），再从快照补齐 4K 层、把 4K 整块顶到最前、按 `publish.json` 做数量守门和搜索全开。上游删库不影响已经发出去的订阅。
-3. **剔死源** — `check_sources.py` 每条试 2 轮，**连续 3 天不通才剔除**；剔除的进观察名单，每天继续探，一恢复自动加回来。记账在 `.github/health.json`。
-4. **补新源** — `discover_sources.py` 从 5 个公开源清单收集候选，按「域名 + 路径」去重（忽略 http/https、`api.php`、`/at/json` 这些差异），测活通过的才收，总量封顶 90。
+3. **拆多仓和分片** — `build_variants.py` 只读 `tvbox.json`，产出 `multi.json`（5 条线路）、`4k.json`（13 站）、`movie.json`（54 站）。4K 站少于 `min_4k`、或电影分片少于 30 站，这一次就不写文件，线上保持上一版——分片不会出现“今天有明天空”。
+4. **剔死源** — `check_sources.py` 每条试 2 轮，**连续 3 天不通才剔除**；剔除的进观察名单，每天继续探，一恢复自动加回来。记账在 `.github/health.json`。
+5. **补新源** — `discover_sources.py` 从 5 个公开源清单收集候选，按「域名 + 路径」去重（忽略 http/https、`api.php`、`/at/json` 这些差异），测活通过的才收，总量封顶 90。
 
 只做第 2 步会越剔越空，所以第 4 步是必须的。
 
