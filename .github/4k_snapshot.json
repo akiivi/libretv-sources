@@ -12,7 +12,7 @@
       "ratio": 1.618
     },
     "jar": "https://ghproxy.net/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar;md5;979a0f38641dc90f27fcb0f1209cf025",
-    "quickSearch": 1,
+    "quickSearch": 0,
     "timeout": 10
   },
   {
@@ -117,7 +117,7 @@
     "name": "阿里 | 云盘",
     "type": 3,
     "api": "csp_PanAli",
-    "searchable": 0,
+    "searchable": 1,
     "filterable": 0,
     "changeable": 0,
     "style": {
@@ -133,7 +133,7 @@
     "name": "夸父 | 网盘",
     "type": 3,
     "api": "csp_PanQuark",
-    "searchable": 0,
+    "searchable": 1,
     "filterable": 0,
     "changeable": 0,
     "style": {
@@ -149,7 +149,7 @@
     "name": "UC | 网盘",
     "type": 3,
     "api": "csp_PanUC",
-    "searchable": 0,
+    "searchable": 1,
     "filterable": 0,
     "changeable": 0,
     "style": {
@@ -165,7 +165,7 @@
     "name": "千度 | 云盘",
     "type": 3,
     "api": "csp_PanBaidu",
-    "searchable": 0,
+    "searchable": 1,
     "filterable": 0,
     "changeable": 0,
     "style": {
@@ -181,7 +181,7 @@
     "name": "疾雷 | 云盘",
     "type": 3,
     "api": "csp_PanXunlei",
-    "searchable": 0,
+    "searchable": 1,
     "filterable": 0,
     "changeable": 0,
     "style": {
