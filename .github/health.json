@@ -12,13 +12,13 @@
   "name": "小白牛逼"
  },
  "https://hong.hgyx.vip/api.php/provide/vod": {
-  "fail": 2,
+  "fail": 3,
   "kind": "vod",
   "last_seen": "2026-12-24",
   "name": "itv_10"
  },
  "https://lovedan.net/api.php/provide/vod": {
-  "fail": 1,
+  "fail": 2,
   "kind": "vod",
   "last_seen": "2026-12-24",
   "name": "艾旦影视"
