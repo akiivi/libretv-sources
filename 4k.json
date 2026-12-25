@@ -80,7 +80,6 @@
           "https://pomo.mom",
           "https://pomo4k.mom",
           "https://www.omo1.cc",
-          "https://www.omo2.cc",
           "https://www.omo3.cc"
         ]
       },
@@ -99,9 +98,7 @@
       "changeable": 1,
       "ext": {
         "site": [
-          "http://go.sduc.store",
-          "http://sd.sduc.live",
-          "http://shandian.blog"
+          "http://sd.sduc.live"
         ]
       },
       "timeout": 60,
@@ -118,8 +115,6 @@
       "changeable": 1,
       "ext": {
         "site": [
-          "https://www.fmcf.fun",
-          "https://www.mmpanpan.site",
           "http://tvpanpan.site",
           "http://www.tvpanpan.site"
         ]
@@ -140,7 +135,6 @@
         "site": [
           "https://woog.nxog.eu.org",
           "https://ogkk.nxog.eu.org",
-          "https://woog.nxog.fun",
           "https://woog.430520.xyz"
         ]
       },
@@ -193,6 +187,44 @@
       "changeable": 1,
       "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar;md5;979a0f38641dc90f27fcb0f1209cf025",
       "timeout": 10
+    },
+    {
+      "key": "UC",
+      "name": "🌈优汐┃搜搜",
+      "type": 3,
+      "api": "csp_UuSsGuard",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 0,
+      "ext": {
+        "Cloud-drive": "tvfan/Cloud-drive.txt",
+        "from": "4k|auto"
+      }
+    },
+    {
+      "key": "抠搜",
+      "name": "🍄抠抠┃搜搜",
+      "type": 3,
+      "api": "csp_KkSsGuard",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 0,
+      "ext": {
+        "Cloud-drive": "tvfan/Cloud-drive.txt",
+        "from": "4k|auto"
+      }
+    },
+    {
+      "key": "YpanSo",
+      "name": "🐌盘她┃夸父",
+      "type": 3,
+      "api": "csp_YpanSoGuard",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 0,
+      "ext": {
+        "Cloud-drive": "tvfan/Cloud-drive.txt"
+      }
     }
   ],
   "lives": [

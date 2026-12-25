@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-25 13:55:17",
+  "updated_at": "2026-12-25 15:06:50",
   "timezone": "Asia/Shanghai",
   "ok": true,
-  "summary": "83 站 · 4K 12 · 可搜 77",
+  "summary": "83 站 · 4K 15 · 可搜 42",
   "tvbox": {
     "sites": 83,
     "lives": 16,
     "jar_sites": 0,
-    "searchable": 77,
-    "fourk": 12,
+    "searchable": 42,
+    "fourk": 15,
     "movie": 54,
     "min_sites": 60,
     "min_4k": 11

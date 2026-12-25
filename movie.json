@@ -28,7 +28,6 @@
           "https://pomo.mom",
           "https://pomo4k.mom",
           "https://www.omo1.cc",
-          "https://www.omo2.cc",
           "https://www.omo3.cc"
         ]
       },
@@ -47,9 +46,7 @@
       "changeable": 1,
       "ext": {
         "site": [
-          "http://go.sduc.store",
-          "http://sd.sduc.live",
-          "http://shandian.blog"
+          "http://sd.sduc.live"
         ]
       },
       "timeout": 60,
@@ -66,8 +63,6 @@
       "changeable": 1,
       "ext": {
         "site": [
-          "https://www.fmcf.fun",
-          "https://www.mmpanpan.site",
           "http://tvpanpan.site",
           "http://www.tvpanpan.site"
         ]
@@ -88,7 +83,6 @@
         "site": [
           "https://woog.nxog.eu.org",
           "https://ogkk.nxog.eu.org",
-          "https://woog.nxog.fun",
           "https://woog.430520.xyz"
         ]
       },
@@ -559,8 +553,8 @@
       "name": "AList┃网盘",
       "type": 3,
       "api": "csp_AList",
-      "searchable": 1,
-      "quickSearch": 1,
+      "searchable": 0,
+      "quickSearch": 0,
       "filterable": "1",
       "changeable": 0,
       "ext": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/json/alist.json"
@@ -570,40 +564,40 @@
       "name": "官源┃360[js]",
       "type": 3,
       "api": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/js/360%E5%BD%B1%E8%A7%86.js",
-      "searchable": 1,
-      "quickSearch": 1
+      "searchable": 0,
+      "quickSearch": 0
     },
     {
       "key": "drpy_js_奇珍异兽",
       "name": "官源┃爱奇艺[js]",
       "type": 3,
       "api": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/js/%E5%A5%87%E7%8F%8D%E5%BC%82%E5%85%BD.js",
-      "searchable": 1,
-      "quickSearch": 1
+      "searchable": 0,
+      "quickSearch": 0
     },
     {
       "key": "drpy_js_百忙无果",
       "name": "官源┃芒果[js]",
       "type": 3,
       "api": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/js/%E7%99%BE%E5%BF%99%E6%97%A0%E6%9E%9C.js",
-      "searchable": 1,
-      "quickSearch": 1
+      "searchable": 0,
+      "quickSearch": 0
     },
     {
       "key": "drpy_js_腾云驾雾",
       "name": "官源┃腾讯[js]",
       "type": 3,
       "api": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/js/%E8%85%BE%E4%BA%91%E9%A9%BE%E9%9B%BE.js",
-      "searchable": 1,
-      "quickSearch": 1
+      "searchable": 0,
+      "quickSearch": 0
     },
     {
       "key": "drpy_js_优酷",
       "name": "官源┃优酷[js]",
       "type": 3,
       "api": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/js/%E4%BC%98%E9%85%B7.js",
-      "searchable": 1,
-      "quickSearch": 1
+      "searchable": 0,
+      "quickSearch": 0
     },
     {
       "key": "drpy_js_酷6网",
@@ -611,8 +605,8 @@
       "type": 3,
       "api": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/js/%E9%85%B76%E7%BD%91.js",
       "changeable": 0,
-      "searchable": 1,
-      "quickSearch": 1
+      "searchable": 0,
+      "quickSearch": 0
     },
     {
       "key": "drpy_js_网易公版影像",
@@ -620,8 +614,8 @@
       "type": 3,
       "api": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/js/%E7%BD%91%E6%98%93%E5%85%AC%E7%89%88%E5%BD%B1%E5%83%8F.js",
       "changeable": 0,
-      "searchable": 1,
-      "quickSearch": 1
+      "searchable": 0,
+      "quickSearch": 0
     },
     {
       "key": "fast_dytt",
