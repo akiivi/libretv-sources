@@ -203,8 +203,8 @@
           "https://www.zxfmj.com"
         ]
       },
-      "searchable": 1,
-      "quickSearch": 1,
+      "searchable": 0,
+      "quickSearch": 0,
       "changeable": 1,
       "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar;md5;979a0f38641dc90f27fcb0f1209cf025",
       "timeout": 10
@@ -214,8 +214,8 @@
       "name": "疾雷吧 | 磁力",
       "type": 3,
       "api": "csp_Xunlei8",
-      "searchable": 1,
-      "quickSearch": 1,
+      "searchable": 0,
+      "quickSearch": 0,
       "filterable": 1,
       "ext": "https://xunlei8.me",
       "changeable": 1,
