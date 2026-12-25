@@ -98,83 +98,32 @@
       "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar;md5;979a0f38641dc90f27fcb0f1209cf025"
     },
     {
-      "key": "阿里云盘",
-      "name": "阿里 | 云盘",
+      "key": "荐片",
+      "name": "荐片 | 磁力",
+      "api": "csp_JianPian",
       "type": 3,
-      "api": "csp_PanAli",
-      "searchable": 1,
-      "filterable": 0,
-      "changeable": 0,
-      "style": {
-        "type": "list",
-        "ratio": 1.433
+      "ext": {
+        "site": [
+          "https://www.zxfmj.com"
+        ]
       },
-      "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar;md5;979a0f38641dc90f27fcb0f1209cf025",
+      "searchable": 1,
       "quickSearch": 1,
+      "changeable": 1,
+      "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar;md5;979a0f38641dc90f27fcb0f1209cf025",
       "timeout": 10
     },
     {
-      "key": "夸克网盘",
-      "name": "夸父 | 网盘",
+      "key": "迅雷吧",
+      "name": "疾雷吧 | 磁力",
       "type": 3,
-      "api": "csp_PanQuark",
+      "api": "csp_Xunlei8",
       "searchable": 1,
-      "filterable": 0,
-      "changeable": 0,
-      "style": {
-        "type": "list",
-        "ratio": 1.433
-      },
-      "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar;md5;979a0f38641dc90f27fcb0f1209cf025",
       "quickSearch": 1,
-      "timeout": 10
-    },
-    {
-      "key": "UC网盘",
-      "name": "UC | 网盘",
-      "type": 3,
-      "api": "csp_PanUC",
-      "searchable": 1,
-      "filterable": 0,
-      "changeable": 0,
-      "style": {
-        "type": "list",
-        "ratio": 1.433
-      },
+      "filterable": 1,
+      "ext": "https://xunlei8.me",
+      "changeable": 1,
       "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar;md5;979a0f38641dc90f27fcb0f1209cf025",
-      "quickSearch": 1,
-      "timeout": 10
-    },
-    {
-      "key": "百度网盘",
-      "name": "千度 | 云盘",
-      "type": 3,
-      "api": "csp_PanBaidu",
-      "searchable": 1,
-      "filterable": 0,
-      "changeable": 0,
-      "style": {
-        "type": "list",
-        "ratio": 1.433
-      },
-      "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar;md5;979a0f38641dc90f27fcb0f1209cf025",
-      "quickSearch": 1,
-      "timeout": 10
-    },
-    {
-      "key": "迅雷云盘",
-      "name": "疾雷 | 云盘",
-      "type": 3,
-      "api": "csp_PanXunlei",
-      "searchable": 1,
-      "filterable": 0,
-      "changeable": 0,
-      "style": {
-        "type": "list",
-        "ratio": 1.433
-      },
-      "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar;md5;979a0f38641dc90f27fcb0f1209cf025",
-      "quickSearch": 1,
       "timeout": 10
     }
   ],
