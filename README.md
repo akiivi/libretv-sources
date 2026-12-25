@@ -9,7 +9,7 @@
 ![订阅状态](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fakiivi%2Flibretv-sources%2Fmain%2Fbadge.json)
 
 <!-- STATUS_START -->
-> 🕒 **最近一次构建**：2026-12-25 16:08（北京时间） · 状态：✅ 正常
+> 🕒 **最近一次构建**：2026-12-25 16:40（北京时间） · 状态：✅ 正常
 
 | 项目 | 数量 | 说明 |
 | --- | --- | --- |
