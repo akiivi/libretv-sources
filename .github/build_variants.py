@@ -5,7 +5,7 @@
 只读 tvbox.json，不改它；产物全是新增文件，任何一步失败都不影响主订阅：
 
   multi.json   多仓（{"urls":[{name,url}]}），影视仓 / FongMi 里可切线路
-  4k.json      只装 13 个真 4K 网盘站（顺序 = 4k_sources.json 的 pick）
+  4k.json      只装真 4K 网盘站（顺序 = 4k_sources.json 的 pick，磁力/P2P 站剔除）
   movie.json   4K 层 + 电影向采集站（动漫/少儿/听书/广播/直播/教学等不进）
 
 设计约束：
@@ -44,6 +44,10 @@ NOT_MOVIE = [
 ]
 
 MIN_MOVIE = 30
+
+# 「纯 4K 专线」不要的站：磁力/P2P 检索会混进非 4K 结果，破坏"搜出来全是 20G+ 原盘"的体验
+# （主仓 tvbox.json 里这两站照旧保留，只是不进 4k.json 这一路）
+PURE_4K_DROP = ["磁力", "P2P"]
 
 
 def load(path):
@@ -90,6 +94,11 @@ def main():
         by_name.setdefault(str(s.get("name", "")).strip(), s)
     fourk = [by_name[n.strip()] for n in pick if n.strip() in by_name]
 
+    # 4K 专线（纯网盘）：剔掉磁力/P2P 站，只留授权入口 + 网盘分享/原盘 + 网盘直连。
+    # 电影专线仍用完整 fourk（含磁力），两边互不影响。
+    fourk_pure = [s for s in fourk
+                  if not any(k in str(s.get("name", "")) for k in PURE_4K_DROP)]
+
     if len(fourk) < min_4k:
         print(f"✗ 4K 只凑到 {len(fourk)} 站（门槛 {min_4k}），本次不写任何分片，线上保持上一版",
               file=sys.stderr)
@@ -106,12 +115,20 @@ def main():
             continue
         movie.append(s)
 
+    if len(fourk_pure) < min_4k - 2:
+        print(f"✗ 纯网盘 4K 只凑到 {len(fourk_pure)} 站（门槛 {min_4k - 2}），本次不写 4k.json，"
+              "线上保持上一版", file=sys.stderr)
+        fourk_pure = None
+
     if len(movie) < MIN_MOVIE:
         print(f"✗ 电影分片只有 {len(movie)} 站（门槛 {MIN_MOVIE}），本次不写，线上保持上一版",
               file=sys.stderr)
         return 0
 
-    n_all = dump(ROOT / "4k.json", shard(data, fourk))
+    if fourk_pure is None:
+        n_all = len(load(ROOT / "4k.json").get("sites", [])) if (ROOT / "4k.json").exists() else 0
+    else:
+        n_all = dump(ROOT / "4k.json", shard(data, fourk_pure))
     n_movie = dump(ROOT / "movie.json", shard(data, movie))
 
     # ---- 多仓：每条 = 一个分片 × 一条线路 ----
