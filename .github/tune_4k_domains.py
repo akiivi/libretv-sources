@@ -1,92 +1,76 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""4K 站镜像优选：每个 4K 站只留实测快的域名，剔死站和拖后腿的。
+"""4K 镜像每日实测：按当天首包时间重排每个 4K 站的 ext.site，壳默认用第一个，
+等于自动选最快的镜像；测不通的剔掉。
 
-依据 2026-12-25 逐个镜像实测（curl 首包 TTFB + 总耗时）：
-  泡泡   pomo.mom 0.9s | pomo4k.mom 0.96s | omo1.cc 1.04s | omo3.cc 1.22s
-         omo2.cc 2.49s/总 4.15s  → 剔（同样内容，慢一倍以上）
-  闪电   go.sduc.store 首包 0.75s 但总耗时 12.0s、shandian.blog 503 → 剔
-         sd.sduc.live 0.91s/3.87s → 只留它（这个站没有更快的了）
-  蜡笔   fmcf.fun 连接失败、mmpanpan.site 503 → 剔
-         tvpanpan.site 1.22s、www.tvpanpan.site 1.27s → 留
-  颂歌   nxog.eu.org 0.97s、ogkk.nxog.eu.org 1.59s、430520.xyz 1.41s → 留
-         nxog.fun 1.06s 但总 3.43s → 剔
-  花卷   hjzhencai.top 1.12s、huanjuanwp.shop 1.50s → 都留
-  荐片   zxfmj.com 0.71s → 留
-  疾雷吧 xunlei8.me 1.53s（ext 是字符串，不处理）
+为什么不用写死的白名单：4K 网盘站每个都有好几个镜像，谁快谁慢天天在变，写死的
+白名单过两天就成了假数据（2026-12-25 手工测过一轮，两天后闪电从 0.9s 变 6.4s）。
 
-原则：只做减法在“同一个站的镜像列表”内部，绝不删站；过滤后如果一个都不剩，
-就保持原样不写 —— 宁可慢一点，也不能把站删成空的。
+安全阀：只有当天测到 2 个以上可用镜像才动手。构建机在海外，国内网盘站常对它
+503/超时，单个能通说明不了别的镜像死了，这时一律保持原样。
+
+原则：只动 ext.site 的顺序和冗余，绝不删站、绝不动别的字段。
 """
 import json
 import pathlib
 import sys
+import time
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-
-# 站名 -> 实测可用的镜像（按快慢排序）
-PREFERRED = {
-    "泡泡 | 4K": [
-        "https://pomo.mom",
-        "https://pomo4k.mom",
-        "https://www.omo1.cc",
-        "https://www.omo3.cc",
-    ],
-    "闪电 | 4K": [
-        "http://sd.sduc.live",
-    ],
-    "蜡笔 | 4K": [
-        "http://tvpanpan.site",
-        "http://www.tvpanpan.site",
-    ],
-    "颂歌 | 4K": [
-        "https://woog.nxog.eu.org",
-        "https://ogkk.nxog.eu.org",
-        "https://woog.430520.xyz",
-    ],
-    "花卷 | 4K": [
-        "https://www.hjzhencai.top",
-        "https://www.huanjuanwp.shop",
-    ],
-    "荐片 | 磁力": [
-        "https://www.zxfmj.com",
-    ],
-}
-
 FILES = ("tvbox.json", "newtv.json", "4k.json", "lite.json", "movie.json")
+UA = "Mozilla/5.0 (Linux; Android 11) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36"
+GOOD = (200, 301, 302)
+WEAK = (403, 401)
+TIMEOUT = 6
+TRIES = 2
+
+# 认站用：站名带 4K、或解析类属于 4K 原盘/网盘分享的那几类
+TARGET_APIS = {"csp_Pomo", "csp_PanWebShare", "csp_PanWebShareHJ", "csp_JianPian", "csp_Xunlei8"}
+KNOWN = {"泡泡 | 4K", "闪电 | 4K", "蜡笔 | 4K", "颂歌 | 4K", "花卷 | 4K", "荐片 | 磁力", "快映 | 4K"}
 
 
 def norm(u):
     return str(u).rstrip("/").lower()
 
 
-def tune_site(s):
-    """把一个站的 ext.site 收敛到白名单；不动其余字段。"""
+def probe(url):
+    """测一个镜像，返回 (等级, 首包秒)：0 可用 / 1 被挡 / None 不通。"""
+    best = None
+    kind = None
+    for _ in range(TRIES):
+        t0 = time.time()
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+                code = r.getcode()
+                try:
+                    r.read(2048)
+                except Exception:
+                    pass
+            k = 0 if code in GOOD else (1 if code in WEAK else None)
+        except urllib.error.HTTPError as e:
+            k = 0 if e.code in GOOD else (1 if e.code in WEAK else None)
+        except Exception:
+            k = None
+        if k is not None:
+            dt = time.time() - t0
+            if best is None or dt < best:
+                best, kind = dt, k
+    return kind, best
+
+
+def is_target(s):
     name = str(s.get("name", "")).strip()
-    allow = PREFERRED.get(name)
-    if not allow:
-        return 0
-    ext = s.get("ext")
-    if not isinstance(ext, dict):
-        return 0
-    cur = ext.get("site")
-    if isinstance(cur, str):
-        cur = [cur]
-    if not isinstance(cur, list) or not cur:
-        return 0
-    allow_set = {norm(u) for u in allow}
-    kept = [u for u in cur if norm(u) in allow_set]
-    if not kept or len(kept) == len(cur):
-        return 0
-    # 按白名单的快慢顺序排，壳默认用第一个
-    order = {norm(u): i for i, u in enumerate(allow)}
-    kept.sort(key=lambda u: order[norm(u)])
-    ext["site"] = kept
-    return len(cur) - len(kept)
+    return ("4K" in name) or (str(s.get("api", "")) in TARGET_APIS) or (name in KNOWN)
 
 
 def main():
-    total = 0
+    urls = set()
+    cfgs = {}
+    plan = []
     for f in FILES:
         p = ROOT / f
         if not p.exists():
@@ -96,14 +80,67 @@ def main():
         except Exception:
             print("  [skip] %s 不是合法 JSON" % f)
             continue
-        n = 0
+        cfgs[f] = cfg
         for s in (cfg.get("sites") or []):
-            n += tune_site(s)
-        if n:
-            p.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        total += n
-        print("✓ %-12s 剔除慢/死镜像 %d 个" % (f, n))
-    print("合计剔除镜像域名 %d 个（站一个没删）" % total)
+            if not is_target(s):
+                continue
+            ext = s.get("ext")
+            if not isinstance(ext, dict):
+                continue
+            cur = ext.get("site")
+            if isinstance(cur, str):
+                cur = [cur]
+            if not isinstance(cur, list) or not cur:
+                continue
+            plan.append((f, s, cur))
+            urls.update(cur)
+
+    if not urls:
+        print("没有需要测的镜像，跳过")
+        return 0
+
+    t0 = time.time()
+    result = {}
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        for u, (k, dt) in zip(urls, ex.map(probe, urls)):
+            result[norm(u)] = (k, dt)
+    print("实测 %d 个镜像，耗时 %.1fs" % (len(urls), time.time() - t0))
+
+    changed = {}
+    for f, s, cur in plan:
+        name = str(s.get("name", "")).strip()
+        good, weak, dead = [], [], []
+        for u in cur:
+            k, dt = result.get(norm(u), (None, None))
+            if k == 0:
+                good.append((dt, u))
+            elif k == 1:
+                weak.append((dt, u))
+            else:
+                dead.append(u)
+        good.sort()
+        weak.sort()
+        ok = len(good) + len(weak)
+
+        if ok >= 2:
+            keep = [u for _dt, u in good] + [u for _dt, u in weak]
+            note = ("重排，剔死镜像 %d" % len(dead)) if dead else "重排"
+        else:
+            keep = cur
+            note = "可用镜像不足 2 个，保持原样"
+
+        if len(keep) != len(cur) or [norm(x) for x in keep] != [norm(x) for x in cur]:
+            s["ext"]["site"] = keep
+            changed.setdefault(f, []).append("%s(%s)" % (name, note))
+        print("  %-16s %s  最快=%s" % (
+            name, note,
+            "%.2fs" % good[0][0] if good else ("%.2fs(挡)" % weak[0][0] if weak else "-")))
+
+    for f, names in changed.items():
+        (ROOT / f).write_text(json.dumps(cfgs[f], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print("✓ %-12s 调整 %d 个站：%s" % (f, len(names), "、".join(names)))
+    if not changed:
+        print("✓ 所有 4K 镜像都在线且已是快慢顺序，无需改动")
     return 0
 
 
