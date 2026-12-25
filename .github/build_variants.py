@@ -45,9 +45,10 @@ NOT_MOVIE = [
 
 MIN_MOVIE = 30
 
-# 「纯 4K 专线」不要的站：磁力/P2P 检索会混进非 4K 结果，破坏"搜出来全是 20G+ 原盘"的体验
-# （主仓 tvbox.json 里这两站照旧保留，只是不进 4k.json 这一路）
-PURE_4K_DROP = ["磁力", "P2P"]
+# 「纯 4K 专线」不要的站：磁力/P2P 会混进非 4K 结果；配置中心是设置面板，
+# 壳子会把它当成首页/接口接管掉，所以也不进 4k.json 这一路。
+# （主仓 tvbox.json 里这些站照旧保留，只是不进 4K 专线）
+PURE_4K_DROP = ["磁力", "P2P", "配置中心"]
 
 
 def load(path):
@@ -94,7 +95,7 @@ def main():
         by_name.setdefault(str(s.get("name", "")).strip(), s)
     fourk = [by_name[n.strip()] for n in pick if n.strip() in by_name]
 
-    # 4K 专线（纯网盘）：剔掉磁力/P2P 站，只留授权入口 + 网盘分享/原盘 + 网盘直连。
+    # 4K 专线（纯网盘）：剔掉磁力/P2P 与配置中心这类设置面板，只留授权入口 + 网盘分享/原盘 + 网盘直连。
     # 电影专线仍用完整 fourk（含磁力），两边互不影响。
     fourk_pure = [s for s in fourk
                   if not any(k in str(s.get("name", "")) for k in PURE_4K_DROP)]
