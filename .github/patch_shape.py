@@ -100,6 +100,43 @@ def tune_search_scope(cfg):
     return off
 
 
+def sync_multi_names():
+    """多仓里的线路名带上真实站数。
+
+    build_variants.py 生成 multi.json 时，4K 专线的站数是按“原盘 + 磁力”算的，
+    不含后来才置顶插入的老站（玩偶哥哥/盘她/盘它/夸搜/米搜）和末尾追加的补充站，
+    所以壳子里会显示 “4K 专线 7 站” 而实际文件是 15 站 —— 对不上就是糊弄人。
+    这里在最后一步按各文件实际的 sites 长度重写名字，只改 name，不动 url。
+    """
+    mp = ROOT / "multi.json"
+    m = load(mp)
+    if not isinstance(m, dict) or not isinstance(m.get("urls"), list):
+        return 0
+    cnt = {}
+    for f in ("tvbox.json", "4k.json", "lite.json", "movie.json"):
+        c = load(ROOT / f) or {}
+        cnt[f] = len(c.get("sites") or [])
+    wanted = {
+        "tvbox.json": "🏠 全部 %d 站（主仓）" % cnt["tvbox.json"],
+        "4k.json": "🔥 4K 电影专线 %d 站（玩偶哥哥置顶 + 原盘 + Remux）" % cnt["4k.json"],
+        "lite.json": "⚡ 轻量线 %d 站（4K + 快线）" % cnt["lite.json"],
+        "movie.json": "🎬 电影专线 %d 站（4K + 电影采集）" % cnt["movie.json"],
+    }
+    n = 0
+    for u in m["urls"]:
+        if "备用" in str(u.get("name", "")):
+            continue
+        path = str(u.get("url", "")).split("?")[0]
+        for f, nm in wanted.items():
+            if path.endswith("/" + f) and u.get("name") != nm:
+                u["name"] = nm
+                n += 1
+                break
+    if n:
+        mp.write_text(json.dumps(m, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return n
+
+
 def main():
     base = None
     try:
@@ -170,6 +207,9 @@ def main():
         print("✓ newtv.json 已同步为主仓完整副本（%d 站）" % len(out["sites"]))
     else:
         print("  [skip] tvbox.json 不合格，本次不更新 newtv 副本")
+
+    nnm = sync_multi_names()
+    print("✓ multi.json 线路名已对齐真实站数（改 %d 条）" % nnm)
 
     return 0
 
