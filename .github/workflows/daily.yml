@@ -38,6 +38,10 @@ jobs:
         # 数量不够时脚本自己跳过，线上保持上一版，不会把分片写成空的。
         run: python .github/build_variants.py
 
+      - name: 1.65 4K 线首选站置顶（玩偶哥哥，走全局 fan.txt 不挂 jar）
+        # 用户指定首选站，放在 4k.json 第一位；脚本自己判定，找不到就不改。
+        run: python .github/build_4k_preferred.py
+
       - name: 1.7 出 newtv 兼容分片（无站点级 jar）
         # 玩偶哥哥系壳（NewTV2 5.8.x）遇到站点级 jar 会整页搜索空白，
         # 这一片把它们摘掉，专供这类壳使用；主仓与其它分片不受影响。
