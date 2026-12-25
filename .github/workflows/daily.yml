@@ -33,10 +33,15 @@ jobs:
         # 同时给 4K 层做快照兜底：上游清单拉不到时用上一份的 4K 站补回来。
         run: python .github/rewrite_runtime.py
 
-      - name: 1.6 拆多仓与分片（multi / 4k / movie）
-        # 只读 tvbox.json，产物是新增文件：多仓入口、4K 专线、电影专线。
+      - name: 1.6 拆多仓与分片（multi / 4k / movie / lite）
+        # 只读 tvbox.json，产物是新增文件：多仓入口、4K 专线、电影专线、轻量线。
         # 数量不够时脚本自己跳过，线上保持上一版，不会把分片写成空的。
         run: python .github/build_variants.py
+
+      - name: 1.7 出 newtv 兼容分片（无站点级 jar）
+        # 玩偶哥哥系壳（NewTV2 5.8.x）遇到站点级 jar 会整页搜索空白，
+        # 这一片把它们摘掉，专供这类壳使用；主仓与其它分片不受影响。
+        run: python .github/build_newtv.py
 
       - name: 2. 测活并剔除失效的 LibreTV 源
         run: python .github/check_sources.py
@@ -45,7 +50,7 @@ jobs:
         run: python .github/discover_sources.py
 
       - name: 3.5 生成对外状态页（status / 徽章 / README 状态块）
-        # 放在最后一步：此时 tvbox / 4k / movie / libretv 与观察名单都是本轮最终值。
+        # 放在最后一步：此时 tvbox / 4k / movie / newtv / libretv 与观察名单都是本轮最终值。
         run: python .github/build_status.py
 
       - name: 提交变更
@@ -63,7 +68,7 @@ jobs:
       - name: 4. 通知 jsDelivr 刷缓存
         # @main 默认会缓存，提交后主动 clear，减少「改了但没生效」的等待
         run: |
-          for f in libretv-sources.json tvbox.json multi.json 4k.json movie.json status.json badge.json; do
+          for f in libretv-sources.json tvbox.json multi.json 4k.json movie.json newtv.json status.json badge.json; do
             curl -s --max-time 30 "https://purge.jsdelivr.net/gh/akiivi/libretv-sources@main/$f" > /dev/null || true
             echo "已请求刷新 $f"
           done
