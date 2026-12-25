@@ -1,12 +1,6 @@
 {
- "http://ffzy1.tv/api.php/provide/vod": {
-  "fail": 1,
-  "kind": "vod",
-  "last_seen": "2026-12-25",
-  "name": "非凡资源"
- },
  "https://api.apibdzy.com/api.php/provide/vod": {
-  "fail": 1,
+  "fail": 2,
   "kind": "vod",
   "last_seen": "2026-12-25",
   "name": "百度云资源"
@@ -28,6 +22,12 @@
   "kind": "vod",
   "last_seen": "2026-12-24",
   "name": "itv_10"
+ },
+ "https://lovedan.net/api.php/provide/vod": {
+  "fail": 1,
+  "kind": "vod",
+  "last_seen": "2026-12-25",
+  "name": "艾旦影视"
  },
  "https://www.qlys.cc/api.php/provide/vod": {
   "fail": 3,
