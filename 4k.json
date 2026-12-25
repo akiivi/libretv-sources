@@ -215,6 +215,17 @@
       }
     },
     {
+      "key": "新6V",
+      "name": "🧲新6V┃磁力",
+      "type": 3,
+      "api": "csp_SixVGuard",
+      "timeout": 10,
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 0,
+      "ext": "https://www.xb6v.com/"
+    },
+    {
       "key": "YpanSo",
       "name": "🐌盘她┃夸父",
       "type": 3,
@@ -225,6 +236,23 @@
       "ext": {
         "Cloud-drive": "tvfan/Cloud-drive.txt"
       }
+    },
+    {
+      "key": "闪电",
+      "name": "快映 | 4K",
+      "type": 3,
+      "api": "csp_PanWebShare",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": {
+        "site": [
+          "http://38.76.197.172:12521",
+          "http://xhban.xyz"
+        ]
+      },
+      "timeout": 60
     }
   ],
   "lives": [
