@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-25 10:00:03",
+  "updated_at": "2026-12-25 10:27:25",
   "timezone": "Asia/Shanghai",
   "ok": true,
-  "summary": "83 站 · 4K 13 · 可搜 81",
+  "summary": "83 站 · 4K 11 · 可搜 79",
   "tvbox": {
     "sites": 83,
     "lives": 16,
     "jar_sites": 13,
-    "searchable": 81,
-    "fourk": 13,
+    "searchable": 79,
+    "fourk": 11,
     "movie": 54,
     "min_sites": 60,
     "min_4k": 11
@@ -19,7 +19,7 @@
   "quarantined": 4,
   "shards": [
     "🏠 全部 83 站（主仓）",
-    "🔥 4K 专线 13 站（真 4K 网盘）",
+    "🔥 4K 专线 11 站（真 4K 网盘）",
     "🎬 电影专线 54 站（4K + 电影采集）",
     "🔁 全部站（备用线 gh-proxy.com）",
     "🔥 4K 专线（备用线）"
