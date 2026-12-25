@@ -113,6 +113,35 @@
 
 ---
 
+## 🎬 影视地址 / 📺 直播地址：两个欄位不是一回事
+
+TVBox 系壳子（TVBox 原版、FongMi、影视仓、NewTV2 这些二改）设置里通常是**两个输入框**，喂的东西完全不同，填反了就是一片空白：
+
+| 欄位（各家叫法不一） | 吃什么 | 填我们的哪条 | 注意 |
+| --- | --- | --- | --- |
+| 配置地址 / 接口 / 配置接口 | **json**（单仓或多仓） | 主仓 `tvbox.json`；想 App 内切线路就 `multi.json` | 只认 json，填 txt/m3u 会解析失败 |
+| 直播 / 直播源 / 直播订阅 | **txt 或 m3u**（频道列表） | 自建 `list.txt`（见下表） | txt 是 `频道名,地址` + `#genre#` 分组；VLC 这类纯播放器不认 txt，只能 m3u |
+
+**关键一点：直播欄可以留空。** 我们的 `tvbox.json` 里已经内嵌了 16 个直播源（`lives` 字段），壳子加载完配置，「直播」里就有台，不用再单独填。单独填只在这两种情况下有意义：想换一套更顺手的台，或者只留一条线路、不想让那 16 条混在一起。
+
+要单填，用自己 fork 里的这两条（地址在自己仓库里，站方挂了还能改，是唯一“可控”的直播地址）：
+
+| 用途 | 地址 | 实测（2026-12-25） |
+| --- | --- | --- |
+| 电视直播（TVBox txt，3 个分组） | `https://ghproxy.net/https://raw.githubusercontent.com/akiivi/tvbox/master/list.txt` | 200 / 1.1s / 16KB |
+| 电台广播（6 个分组） | `https://ghproxy.net/https://raw.githubusercontent.com/akiivi/tvbox/master/radio.txt` | 200 / 1.7s / 106KB |
+
+> 那 16 条里的外部直播源（范明明 ipv6、YanG、肥猫…）在构建机上实测是 503，那是**屏蔽海外 IP**，国内家宽通常正常——不要当“死站”判据。自建那两条是自己托管，两边都能拉。
+
+**两个壳子的差别**：
+
+- **FongMi（影视 / OK 影视）** 对**多仓**支持最好，`multi.json` 填进配置地址后，在「配置」里能直接切 5 条线路；单仓（`tvbox.json`）也完全能读。
+- **NewTV2** 这类二改壳子有些只认**单仓**，那就填 `tvbox.json`；想只看 4K 就填 `4k.json`。判断方法很简单：填多仓后列表里能看到“线路/仓库”列表就是支持，看不到就回单仓。
+
+两者都不需要为 4K 单独装什么：4K 是配置里的站点，不是单独的接口。
+
+---
+
 ## 💻 网页端：LibreTV
 
 | 用途 | 订阅地址 | 实测（2026-12-24 家宽） |
@@ -159,15 +188,16 @@ LibreTV 是浏览器里跑的（hls.js 软解），TVBox 是安卓原生播放�
 
 ## 自动维护（每天北京时间 03:00，也支持手动触发）
 
-`.github/workflows/daily.yml` 跑五步，跑完自动提交：
+`.github/workflows/daily.yml` 跑六步，跑完自动提交：
 
 1. **跟上游** — `build_tvbox.py` 从 `qist/tvbox` 重新拉配置，把 `./js/xxx.js`、`./jar/fan.txt` 这类相对路径改写成结对地址，中文文件名做百分号编码（不编码 gh-proxy 直接返回 400）；再按 `.github/4k_sources.json` 把 4K 层插到首页最前。
 2. **改指自己的仓库 + 兜底** — `rewrite_runtime.py` 把播放器运行时要拉的 `jar` / `fan.txt` / 远程 `js` / 直播列表全部从 `qist/tvbox` 改成自己的 fork `akiivi/tvbox`（jar、fan.txt 走 ghproxy.net，小文本走 gh-proxy.com），再从快照补齐 4K 层、把 4K 整块顶到最前、按 `publish.json` 做数量守门和搜索全开。上游删库不影响已经发出去的订阅。
 3. **拆多仓和分片** — `build_variants.py` 只读 `tvbox.json`，产出 `multi.json`（5 条线路）、`4k.json`（13 站）、`movie.json`（54 站）。4K 站少于 `min_4k`、或电影分片少于 30 站，这一次就不写文件，线上保持上一版——分片不会出现“今天有明天空”。
-4. **剔死源** — `check_sources.py` 每条试 2 轮，**连续 3 天不通才剔除**；剔除的进观察名单，每天继续探，一恢复自动加回来。记账在 `.github/health.json`。
+4. **剔死源（只针对 LibreTV 那份）** — `check_sources.py` 每条试 2 轮，**连续 3 天不通才剔除**；剔除的进观察名单，每天继续探，一恢复自动加回（实测逻辑在 `.github/check_sources.py` 第 104–121 行）。**范围要说清**：查的是 `libretv-sources.json` 里的采集源和直播源；TVBox 那 83 个站是 jar 解析类，没有能用 HTTP 状态判活的接口，所以**不做每日测活**——4K 那 13 个是 2026-12-24 一次性实测，之后靠快照兜底，不逐站探。
 5. **补新源** — `discover_sources.py` 从 5 个公开源清单收集候选，按「域名 + 路径」去重（忽略 http/https、`api.php`、`/at/json` 这些差异），测活通过的才收，总量封顶 90。
+6. **生成状态页** — `build_status.py` 把上面这些数字写进 `status.json`、`badge.json` 和 README 的状态表。它不联网，只管“这份订阅完不完整”。
 
-只做第 2 步会越剔越空，所以第 4 步是必须的。
+只做第 2 步会越剔越空，所以第 5 步是必须的。
 
 ---
 
