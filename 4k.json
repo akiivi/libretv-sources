@@ -1,22 +1,6 @@
 {
   "sites": [
     {
-      "key": "配置中心",
-      "name": "🐯牛虎 ┃ 配置中心",
-      "type": 3,
-      "api": "csp_Config",
-      "searchable": 0,
-      "changeable": 0,
-      "indexs": 0,
-      "style": {
-        "type": "rect",
-        "ratio": 1.618
-      },
-      "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar;md5;979a0f38641dc90f27fcb0f1209cf025",
-      "quickSearch": 0,
-      "timeout": 10
-    },
-    {
       "key": "泡沫",
       "name": "泡泡 | 4K",
       "type": 3,
