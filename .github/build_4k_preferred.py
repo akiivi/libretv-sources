@@ -1,13 +1,15 @@
-#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把「用户首选站」插到 4K 线最前。
+"""把「老主力站」置顶到 4K 线最前，后面才是新筛的 4K 补充站。
 
-为什么单独一步：build_variants.py 里 4K 分片的每个站都会挂站点级 jar（4K 专用
-spider.jar），而玩偶哥哥是 csp_WoGGGuard，它的类在全局 fan.txt 的 guard 内核里
-—— 挂上 spider.jar 反而 ClassNotFound，站直接废掉。所以在分片生成之后单独插：
-去掉 jar、走全局 spider，并强制打开搜索，放在列表第一位。
+用户的要求：他最早用惯、最信任的那批站（玩偶哥哥、盘她/盘它三盘、夸搜/米搜夸父）
+必须留在电影线里并排最前；后来新找的真 4K 原盘站（泡泡/闪电/蜡笔/颂歌/花卷）
+和磁力 Remux 只作为补充排在后面，不能把老站挤掉。
 
-每天运行；tvbox.json 里找不到该站时就不动 4k.json（线上保持上一版）。
+为什么单独一步：这些站全是 csp_*Guard，类在全局 fan.txt 的 guard 内核里。
+build_variants.py 会给 4K 分片的站挂站点级 spider.jar，挂上反而 ClassNotFound，
+站直接废。所以这里在分片生成之后再插：去掉 jar、走全局 spider、强制开搜索。
+
+每天运行；tvbox.json 里找不到某站时只跳过该站，一个都找不到就不动 4k.json。
 """
 import json
 import pathlib
@@ -17,8 +19,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "tvbox.json"
 DST = ROOT / "4k.json"
 
-# 想置顶的首选站（按顺序排在最前）
-PREFERRED = ["👽玩偶哥哥┃4K弹幕"]
+# 第一梯队：老主力站（用户指定必须保留、且排最前）
+LEGACY = [
+    "👽玩偶哥哥┃4K弹幕",
+    "🐟盘她┃三盘",
+    "👻盘它┃三盘",
+    "😻夸搜┃夸父",
+    "🦋米搜┃夸父",
+]
+
 MIN_4K = 6
 
 
@@ -33,7 +42,7 @@ def main():
         by_name.setdefault(str(s.get("name", "")).strip(), s)
 
     head, added = [], []
-    for n in PREFERRED:
+    for n in LEGACY:
         s = by_name.get(n.strip())
         if not s:
             print("  [warn] tvbox.json 里没有「%s」，跳过" % n)
@@ -45,7 +54,7 @@ def main():
         head.append(t)
         added.append(n)
     if not added:
-        print("✗ 首选站一个都没找到，4k.json 保持原样")
+        print("✗ 老站一个都没找到，4k.json 保持原样")
         return 0
 
     rest = [s for s in (cur.get("sites") or [])
@@ -58,7 +67,7 @@ def main():
         print("✗ 站数不足 %d，本次不写" % MIN_4K, file=sys.stderr)
         return 0
     DST.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print("✓ 4k.json 首选站置顶：%s（共 %d 站）" % ("、".join(added), len(out["sites"])))
+    print("✓ 4k.json 老站置顶：%s（共 %d 站）" % ("、".join(added), len(out["sites"])))
     return 0
 
 
