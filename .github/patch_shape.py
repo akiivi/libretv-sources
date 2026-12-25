@@ -13,11 +13,15 @@
   3) fan.txt 的 md5：上游文件已更新成 9d27dfc2…，我们 fork 里那份是 f78e7f35…。
      声明必须钉住 fork 的真实值（官方 0821 声明的也正是 f78e7f35…），否则壳判
      资源异常。
+  4) 搜索站数：饭太硬那份公开配置 49 站里只有 32 个参与搜索；我们原来 77 个全开，
+     搜一部片被十几个源刷屏。这里把直播/听书/广播/少儿/动漫/官源 js 这类附属站
+     摘出聚合搜索（站保留、点得开），影视主源一个不动。
 
 做法：在分片都生成完之后跑，只动产物、不动上游。
-  - 主仓类（tvbox.json）：补齐官方顶层字段，去掉所有站点级 jar；
+  - 主仓（tvbox.json）：补齐官方顶层字段、去掉站点级 jar；
   - FongMi 分片（4k.json / lite.json / movie.json）：给 pick 里的 4K 层补回 jar；
-  - 全部文件：spider 里 jar/fan.txt 的 md5 钉成 fork 的真实值。
+  - 全部文件：spider 里 jar/fan.txt 的 md5 钉成 fork 的真实值；
+  - newtv.json：生成主仓的完整副本（备用入口）。
 
 守门：主仓少于 60 站、或某个文件不是合法 JSON，就跳过该文件，绝不写坏。
 """
@@ -41,6 +45,13 @@ JAR_FILES = ("4k.json", "lite.json", "movie.json")    # FongMi 这类壳：4K �
 MIN_MAIN = 60
 
 UA = "Mozilla/5.0 (compatible; tvbox-mirror/1.0)"
+
+# 非影视附属类站点：站保留、点得开、照常能看，只是不参与聚合搜索。
+# 依据：饭太硬（圈内流传最广的那份配置）49 站里只有 32 个参与搜索；我们原来
+# 77 个全开，搜一部片会被十几个源刷屏。这里只关“直播 / 听书 / 广播 / 少儿 /
+# 动漫 / 官源 js / 教辅推送”这类附属站，影视主源一个不动。
+SEARCH_OFF_WORDS = ("直播", "球迷", "听书", "评书", "相声", "广播", "少儿",
+                    "急救", "推送", "AList", "预告片", "┃MV", "动漫")
 
 
 def fetch(url, timeout=25, retries=3):
@@ -73,6 +84,20 @@ def pin_fan(cfg):
         return False
     cfg["spider"] = new
     return True
+
+
+def tune_search_scope(cfg):
+    """把附属站从聚合搜索里摘出去（站本身不动，点得开）。"""
+    off = []
+    for s in cfg.get("sites") or []:
+        name = str(s.get("name", ""))
+        if not (name.strip().endswith("[js]") or any(w in name for w in SEARCH_OFF_WORDS)):
+            continue
+        if s.get("searchable") != 0 or s.get("quickSearch") != 0:
+            s["searchable"] = 0
+            s["quickSearch"] = 0
+            off.append(name.strip())
+    return off
 
 
 def main():
@@ -113,24 +138,29 @@ def main():
             for s in sites:
                 if s.pop("jar", None):
                     n_jar += 1
-            cfg_sites_note = "去掉 jar %d 个" % n_jar
+            note = "去掉 jar %d 个" % n_jar
         else:
             for s in sites:
                 if str(s.get("name", "")).strip() in pick and str(s.get("api", "")).startswith("csp_"):
                     if not s.get("jar") and jar_str:
                         s["jar"] = jar_str
                         n_jar += 1
-            cfg_sites_note = "补回 jar %d 个" % n_jar
+            note = "补回 jar %d 个" % n_jar
 
         # 3) 钉 fan.txt 指纹
         pinned = pin_fan(cfg)
 
-        p.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print("✓ %-12s 站%3d 补键[%s] %s 指纹%s"
-              % (name, len(sites), ",".join(added) or "-", cfg_sites_note, "已校正" if pinned else "无需"))
+        # 4) 附属站退出聚合搜索（站不删，点得开）
+        off = tune_search_scope(cfg)
 
-    # newtv.json 直接跟着主仓走：tvbox.json 现在就是官方形态，这份只是给
-    # “地址改不了、只想换一个名字”的场合留的备用，内容与主仓完全一致。
+        p.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        n_search = sum(1 for x in sites if x.get("searchable") == 1)
+        print("✓ %-12s 站%3d 补键[%s] %s 指纹%s 附属站退搜 %d 个（剩 %d 个参与搜索）"
+              % (name, len(sites), ",".join(added) or "-", note,
+                 "已校正" if pinned else "无需", len(off), n_search))
+
+    # newtv.json 跟着主仓走：tvbox.json 现在就是官方形态，这份只是给
+    # “地址改不了、只想换个名字”的场合留的备用，内容与主仓完全一致。
     src = load(ROOT / "tvbox.json")
     if isinstance(src, dict) and len(src.get("sites") or []) >= MIN_MAIN:
         out = dict(src)
