@@ -1,0 +1,353 @@
+{
+  "sites": [
+    {
+      "key": "泡沫",
+      "name": "泡泡 | 4K",
+      "type": 3,
+      "api": "csp_Pomo",
+      "searchable": 1,
+      "quickSearch": 1,
+      "ext": {
+        "site": [
+          "https://pomo.mom",
+          "https://pomo4k.mom",
+          "https://www.omo1.cc",
+          "https://www.omo2.cc",
+          "https://www.omo3.cc"
+        ]
+      },
+      "timeout": 60,
+      "changeable": 1,
+      "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar;md5;979a0f38641dc90f27fcb0f1209cf025"
+    },
+    {
+      "key": "闪电",
+      "name": "闪电 | 4K",
+      "type": 3,
+      "api": "csp_PanWebShare",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": {
+        "site": [
+          "http://go.sduc.store",
+          "http://sd.sduc.live",
+          "http://shandian.blog"
+        ]
+      },
+      "timeout": 60,
+      "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar;md5;979a0f38641dc90f27fcb0f1209cf025"
+    },
+    {
+      "key": "蜡笔",
+      "name": "蜡笔 | 4K",
+      "type": 3,
+      "api": "csp_PanWebShare",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": {
+        "site": [
+          "https://www.fmcf.fun",
+          "https://www.mmpanpan.site",
+          "http://tvpanpan.site",
+          "http://www.tvpanpan.site"
+        ]
+      },
+      "timeout": 60,
+      "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar;md5;979a0f38641dc90f27fcb0f1209cf025"
+    },
+    {
+      "key": "讴歌",
+      "name": "颂歌 | 4K",
+      "type": 3,
+      "api": "csp_PanWebShare",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": {
+        "site": [
+          "https://woog.nxog.eu.org",
+          "https://ogkk.nxog.eu.org",
+          "https://woog.nxog.fun",
+          "https://woog.430520.xyz"
+        ]
+      },
+      "timeout": 60,
+      "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar;md5;979a0f38641dc90f27fcb0f1209cf025"
+    },
+    {
+      "key": "花卷",
+      "name": "花卷 | 4K",
+      "type": 3,
+      "api": "csp_PanWebShareHJ",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": {
+        "site": [
+          "https://www.hjzhencai.top",
+          "https://www.huanjuanwp.shop"
+        ]
+      },
+      "timeout": 60,
+      "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar;md5;979a0f38641dc90f27fcb0f1209cf025"
+    },
+    {
+      "key": "阿里云盘",
+      "name": "阿里 | 云盘",
+      "type": 3,
+      "api": "csp_PanAli",
+      "searchable": 1,
+      "filterable": 0,
+      "changeable": 0,
+      "style": {
+        "type": "list",
+        "ratio": 1.433
+      },
+      "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar;md5;979a0f38641dc90f27fcb0f1209cf025",
+      "quickSearch": 1,
+      "timeout": 10
+    },
+    {
+      "key": "夸克网盘",
+      "name": "夸父 | 网盘",
+      "type": 3,
+      "api": "csp_PanQuark",
+      "searchable": 1,
+      "filterable": 0,
+      "changeable": 0,
+      "style": {
+        "type": "list",
+        "ratio": 1.433
+      },
+      "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar;md5;979a0f38641dc90f27fcb0f1209cf025",
+      "quickSearch": 1,
+      "timeout": 10
+    },
+    {
+      "key": "UC网盘",
+      "name": "UC | 网盘",
+      "type": 3,
+      "api": "csp_PanUC",
+      "searchable": 1,
+      "filterable": 0,
+      "changeable": 0,
+      "style": {
+        "type": "list",
+        "ratio": 1.433
+      },
+      "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar;md5;979a0f38641dc90f27fcb0f1209cf025",
+      "quickSearch": 1,
+      "timeout": 10
+    },
+    {
+      "key": "百度网盘",
+      "name": "千度 | 云盘",
+      "type": 3,
+      "api": "csp_PanBaidu",
+      "searchable": 1,
+      "filterable": 0,
+      "changeable": 0,
+      "style": {
+        "type": "list",
+        "ratio": 1.433
+      },
+      "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar;md5;979a0f38641dc90f27fcb0f1209cf025",
+      "quickSearch": 1,
+      "timeout": 10
+    },
+    {
+      "key": "迅雷云盘",
+      "name": "疾雷 | 云盘",
+      "type": 3,
+      "api": "csp_PanXunlei",
+      "searchable": 1,
+      "filterable": 0,
+      "changeable": 0,
+      "style": {
+        "type": "list",
+        "ratio": 1.433
+      },
+      "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar;md5;979a0f38641dc90f27fcb0f1209cf025",
+      "quickSearch": 1,
+      "timeout": 10
+    },
+    {
+      "key": "fast_dytt",
+      "name": "⚡电影天堂┃快",
+      "type": 1,
+      "api": "http://dyttzy5.tv/api.php/provide/vod",
+      "searchable": 1,
+      "timeout": 10,
+      "quickSearch": 1
+    },
+    {
+      "key": "fast_uku",
+      "name": "⚡U酷┃HLS",
+      "type": 1,
+      "api": "https://api.ukuapi88.com/api.php/provide/vod/from/ukm3u8",
+      "searchable": 1,
+      "timeout": 10,
+      "quickSearch": 1
+    },
+    {
+      "key": "fast_didi",
+      "name": "⚡滴滴┃快",
+      "type": 1,
+      "api": "https://api.ddapi.cc/api.php/provide/vod",
+      "searchable": 1,
+      "timeout": 10,
+      "quickSearch": 1
+    },
+    {
+      "key": "fast_jinying",
+      "name": "⚡金鹰┃HLS",
+      "type": 1,
+      "api": "http://jyzyapi.com/provide/vod/from/jinyingm3u8",
+      "searchable": 1,
+      "timeout": 10,
+      "quickSearch": 1
+    },
+    {
+      "key": "fast_hongniu",
+      "name": "⚡红牛┃快",
+      "type": 1,
+      "api": "https://www.hongniuzy3.com/api.php/provide/vod",
+      "searchable": 1,
+      "timeout": 10,
+      "quickSearch": 1
+    },
+    {
+      "key": "fast_huya",
+      "name": "⚡虎牙┃HLS",
+      "type": 1,
+      "api": "https://www.huyaapi.com/api.php/provide/vod/from/hym3u8",
+      "searchable": 1,
+      "timeout": 10,
+      "quickSearch": 1
+    }
+  ],
+  "lives": [
+    {
+      "name": "初秋语•ipv4",
+      "type": 0,
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/list.txt",
+      "playerType": 2,
+      "epg": "http://epg.cdn.loc.cc/?ch={name}&date={date}",
+      "logo": "https://live.fanmingming.com/tv/{name}.png"
+    },
+    {
+      "name": "YanG•综合",
+      "type": 0,
+      "url": "https://tv.iill.top/m3u/Gather",
+      "ua": "okhttp/3.15",
+      "playerType": 2,
+      "epg": "http://epg.cdn.loc.cc/?ch={name}&date={date}"
+    },
+    {
+      "name": "YanG•直播",
+      "type": 0,
+      "url": "https://tv.iill.top/m3u/Live",
+      "ua": "okhttp/3.15",
+      "playerType": 2
+    },
+    {
+      "name": "YanG•体育",
+      "type": 0,
+      "url": "https://tv.iill.top/m3u/Sport",
+      "ua": "okhttp/3.15",
+      "playerType": 2
+    },
+    {
+      "name": "范明明•ipv6",
+      "type": 0,
+      "url": "https://live.fanmingming.com/tv/m3u/ipv6.m3u",
+      "playerType": 2,
+      "epg": "http://epg.cdn.loc.cc/?ch={name}&date={date}",
+      "logo": "https://logo.wyfc.qzz.io/{name}.png"
+    },
+    {
+      "name": "YueChan•综合",
+      "type": 0,
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/YueChan/Live/main/IPTV.m3u",
+      "playerType": 1,
+      "epg": "http://epg.cdn.loc.cc/?ch={name}&date={date}",
+      "logo": "https://logo.wyfc.qzz.io/{name}.png"
+    },
+    {
+      "name": "Yoursmile•综合",
+      "type": 0,
+      "url": "https://agit.ai/Yoursmile7/TVBox/raw/branch/master/live.txt",
+      "playerType": 1,
+      "epg": "http://epg.cdn.loc.cc/?ch={name}&date={date}",
+      "logo": "https://logo.wyfc.qzz.io/{name}.png"
+    },
+    {
+      "name": "MemoryC•综合",
+      "type": 0,
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/MemoryCollection/IPTV/refs/heads/main/itvlist.m3u",
+      "playerType": 1,
+      "ua": "okhttp/3.15",
+      "epg": "http://epg.cdn.loc.cc/?ch={name}&date={date}",
+      "logo": "https://logo.wyfc.qzz.io/{name}.png"
+    },
+    {
+      "name": "肥猫•综合",
+      "type": 0,
+      "url": "http://我不是.肥猫.live/TV/tvzb.txt",
+      "playerType": 1,
+      "epg": "http://epg.cdn.loc.cc/?ch={name}&date={date}",
+      "logo": "https://logo.wyfc.qzz.io/{name}.png"
+    },
+    {
+      "name": "Ray•综合",
+      "type": 0,
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/dxawi/0/main/tvlive.txt",
+      "playerType": 1,
+      "epg": "http://epg.cdn.loc.cc/?ch={name}&date={date}",
+      "logo": "https://logo.wyfc.qzz.io/{name}.png"
+    },
+    {
+      "name": "俊于•综合",
+      "type": 0,
+      "url": "http://home.jundie.top:81/Cat/tv/live.txt",
+      "playerType": 1,
+      "epg": "http://epg.cdn.loc.cc/?ch={name}&date={date}",
+      "logo": "https://logo.wyfc.qzz.io/{name}.png"
+    },
+    {
+      "name": "初秋语•电台",
+      "type": 0,
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/radio.txt",
+      "playerType": 1
+    },
+    {
+      "name": "范明明•电台1",
+      "type": 0,
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/fanmingming/live/main/radio/m3u/fm.m3u",
+      "playerType": 1
+    },
+    {
+      "name": "范明明•电台2",
+      "type": 0,
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/fanmingming/live/main/radio/m3u/index.m3u",
+      "playerType": 1
+    },
+    {
+      "name": "16万•MV",
+      "type": 0,
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/lystv/short/main/%E5%BD%B1%E8%A7%86/tvb/MTV.txt"
+    },
+    {
+      "name": "YuanHsing•油管",
+      "type": 0,
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/YuanHsing/YouTube_to_m3u/main/youtube.m3u"
+    }
+  ],
+  "spider": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/fan.txt;md5;f78e7f35f6e342f27de9e855799248bd"
+}
