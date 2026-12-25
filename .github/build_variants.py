@@ -5,14 +5,14 @@
 只读 tvbox.json，不改它；产物全是新增文件，任何一步失败都不影响主订阅：
 
   multi.json   多仓（{"urls":[{name,url}]}），影视仓 / FongMi 里可切线路
-  4k.json      只装真 4K 网盘站（顺序 = 4k_sources.json 的 pick，磁力/P2P 站剔除）
+  4k.json      原盘/网盘分享 + 磁力 Remux（顺序 = pick；剔除网盘直连与配置中心）
   movie.json   4K 层 + 电影向采集站（动漫/少儿/听书/广播/直播/教学等不进）
-  lite.json    轻量线：4K 网盘站 + 快手线采集站（约 16 站），专治 80 站全局搜索要等太久
+  lite.json    轻量线：4K 原盘分享站 + 快手线采集站，专治 80 站全局搜索要等太久
 
 设计约束：
   1. 站点定义整块复制，不做任何改写 —— ext/api/jar 原样保留，保证与主仓同源同版。
   2. 单仓必须带 spider 与 lives，否则 csp_* 类站点会 ClassNotFound、直播也没了。
-  3. 数量守门：4K 站少于 publish.json 的 min_4k、或电影站少于 30，本次不写文件，
+  3. 数量守门：4K 专线少于 MIN_4K_SHARD、或电影站少于 30，本次不写文件，
      线上保持上一版（不删、不清零），日志里说明原因。
 """
 
@@ -46,14 +46,24 @@ NOT_MOVIE = [
 
 MIN_MOVIE = 30
 
-# 「纯 4K 专线」不要的站：磁力/P2P 会混进非 4K 结果；配置中心是设置面板，
-# 壳子会把它当成首页/接口接管掉，所以也不进 4k.json 这一路。
-# （主仓 tvbox.json 里这些站照旧保留，只是不进 4K 专线）
-PURE_4K_DROP = ["磁力", "P2P", "配置中心"]
+# 4K 专线里绝对不要的：配置中心是设置面板，壳子会把它当首页/接口接管掉，
+# 首页会变成“配置中心”页面、4K 内容反而被挤到后面。
+PURE_4K_DROP = ["配置中心"]
+
+# 网盘「直连」类：播的是用户自己网盘里的文件，公共搜索搜不到别人分享的片子。
+# 用户网盘里没存货，所以这类不进 4K 专线（主仓里照旧保留）。
+PAN_DIRECT = {"csp_PanAli", "csp_PanQuark", "csp_PanUC", "csp_PanBaidu", "csp_PanXunlei"}
+
+# 磁力检索类：真 4K Remux（单片 20G+ 原盘）最主要的来源，进 4K 专线，
+# 并强制打开搜索（主仓里它们仍按 publish.json 的 search_exclude 不参与聚合搜索）。
+MAGNET = {"csp_JianPian", "csp_Xunlei8"}
 
 # 轻量线只认「快手线」（.github/fast_sources.json 里那几个实测 <2s 的采集站，站名前缀是闪电）
 FAST_PREFIX = "⚡"
-MIN_LITE = 12
+MIN_LITE = 10
+
+# 4k.json 的下限：原盘分享 5 站 + 磁力 2 站，少于 6 站就判定构建异常，不覆盖线上
+MIN_4K_SHARD = 6
 
 
 def load(path):
@@ -100,10 +110,21 @@ def main():
         by_name.setdefault(str(s.get("name", "")).strip(), s)
     fourk = [by_name[n.strip()] for n in pick if n.strip() in by_name]
 
-    # 4K 专线（纯网盘）：剔掉磁力/P2P 与配置中心这类设置面板，只留授权入口 + 网盘分享/原盘 + 网盘直连。
-    # 电影专线仍用完整 fourk（含磁力），两边互不影响。
-    fourk_pure = [s for s in fourk
-                  if not any(k in str(s.get("name", "")) for k in PURE_4K_DROP)]
+    # 4K 专线 = 原盘/网盘分享（真 20G+ 原盘）+ 磁力检索（4K Remux 主力来源）。
+    # 不要网盘「直连」（播的是用户自己网盘，公共搜索没内容），不要配置中心（设置面板会接管首页）。
+    # 电影专线仍用完整 fourk（含直连），两边互不影响。
+    fourk_share = [s for s in fourk
+                   if not any(k in str(s.get("name", "")) for k in PURE_4K_DROP)
+                   and str(s.get("api", "")) not in PAN_DIRECT
+                   and str(s.get("api", "")) not in MAGNET]
+    magnets = []
+    for s in fourk:
+        if str(s.get("api", "")) in MAGNET:
+            forced = dict(s)
+            forced["searchable"] = 1
+            forced["quickSearch"] = 1
+            magnets.append(forced)
+    fourk_pure = fourk_share + magnets
 
     if len(fourk) < min_4k:
         print(f"✗ 4K 只凑到 {len(fourk)} 站（门槛 {min_4k}），本次不写任何分片，线上保持上一版",
@@ -121,8 +142,8 @@ def main():
             continue
         movie.append(s)
 
-    if len(fourk_pure) < min_4k - 2:
-        print(f"✗ 纯网盘 4K 只凑到 {len(fourk_pure)} 站（门槛 {min_4k - 2}），本次不写 4k.json，"
+    if len(fourk_pure) < MIN_4K_SHARD:
+        print(f"✗ 4K 专线只凑到 {len(fourk_pure)} 站（门槛 {MIN_4K_SHARD}），本次不写 4k.json，"
               "线上保持上一版", file=sys.stderr)
         fourk_pure = None
 
@@ -131,12 +152,12 @@ def main():
               file=sys.stderr)
         return 0
 
-    # ---- 轻量分片：4K 网盘站 + 快手线采集站，全局搜索不必等 80 个站 ----
+    # ---- 轻量分片：4K 原盘分享站 + 快手线采集站，全局搜索不必等 80 个站 ----
     lite = None
     if fourk_pure is not None:
         fast = [s for s in sites if str(s.get("name", "")).strip().startswith(FAST_PREFIX)
                 and not any(k in str(s.get("name", "")) for k in PURE_4K_DROP)]
-        cand = list(fourk_pure) + fast
+        cand = list(fourk_share) + fast
         if len(cand) >= MIN_LITE:
             lite = cand
         else:
@@ -158,7 +179,7 @@ def main():
 
     urls = [
         {"name": f"🏠 全部 {len(sites)} 站（主仓）", "url": url(0, "tvbox.json")},
-        {"name": f"🔥 4K 专线 {n_all} 站（真 4K 网盘）", "url": url(0, "4k.json")},
+        {"name": f"🔥 4K 专线 {n_all} 站（原盘 + Remux）", "url": url(0, "4k.json")},
         {"name": f"⚡ 轻量线 {n_lite} 站（4K + 快线）", "url": url(0, "lite.json")},
         {"name": f"🎬 电影专线 {n_movie} 站（4K + 电影采集）", "url": url(0, "movie.json")},
         {"name": f"🔁 全部站（备用线 {LINE[1][0]}）", "url": url(1, "tvbox.json")},
