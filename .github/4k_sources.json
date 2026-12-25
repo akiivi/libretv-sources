@@ -14,10 +14,10 @@
   "_position说明": "front=插到首页最前（indexs=1 的站之后）；back=排在原有站后面。",
   "source": "https://gh-proxy.com/https://raw.githubusercontent.com/niubihu1/tvbox/main/1.json",
   "jar": {
-    "url": "https://ghproxy.net/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar",
+    "url": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/jar/spider.jar",
     "md5": "979a0f38641dc90f27fcb0f1209cf025"
   },
-  "_jar说明": "站点级 jar，指自己的 fork（akiivi/tvbox）。FongMi/影视仓 支持 site.jar 覆盖全局 spider，所以 4K 层和原来的 fan.txt 站两套内核并存。走 ghproxy.net：实测 gh-proxy.com 拉 1.77MB 的 jar 只有 9-12KB/s 会超时，ghproxy.net 150-290KB/s。",
+  "_jar说明": "站点级 jar，指自己的 fork（akiivi/tvbox）。FongMi/影视仓 支持 site.jar 覆盖全局 spider，所以 4K 层和原来的 fan.txt 站两套内核并存。走 gh-proxy.com：2026-12-25 实测 1.77MB 拉到 831KB/s（ghproxy.net 只有 85-91KB/s，要 20 秒，电视端等不起）。最终前缀由 rewrite_runtime.py 统一校正，改这里改 BIN_HOST 即可。",
   "allowlist_from": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/dianshi.json",
     "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/xiaosa/api.json"

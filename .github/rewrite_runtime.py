@@ -4,8 +4,9 @@
 做四件事：
 1. 把 `jar` / `spider`(fan.txt) / 远程 `js` / 直播列表里的上游地址（qist/tvbox）
    全部改指本账号的 fork（akiivi/tvbox），上游删库、改名都不影响已发出去的订阅。
-   小文本走 gh-proxy.com，大二进制走 ghproxy.net（gh-proxy.com 拉 1.77MB 的 jar 只有
-   9-12KB/s，播放器会超时）。
+   小文本和大二进制都走 gh-proxy.com：2026-12-25 实测 gh-proxy.com 拉 1.77MB 的 spider.jar
+   是 831KB/s、1.41MB 的 fan.txt 是 688KB/s；ghproxy.net 只有 85-91KB/s（同一个 jar 要 15-21 秒，
+   电视端首次加载卡十几秒就是这里）。
 2. 4K 层永远不丢站：按 `.github/4k_sources.json` 的 pick 名单核对，缺哪个就从
    `.github/4k_snapshot.json` 补回哪个（不是“整层清零才补”，少一个也补）。
 3. 4K 层位置：`4k_first=true` 时整块顶到站点列表最前。
@@ -32,7 +33,7 @@ BRANCH = "master"
 UPSTREAM = ("qist", "tvbox")   # 只改写这个上游，别人的直连地址一概不碰
 
 TEXT_HOST = "https://gh-proxy.com/"
-BIN_HOST = "https://ghproxy.net/"
+BIN_HOST = "https://gh-proxy.com/"
 PROXIES = (
     "https://gh-proxy.com/",
     "https://gh-proxy.net/",
@@ -69,11 +70,28 @@ def _strip_proxy(url):
     return None
 
 
+def _rehost(url):
+    """已经把地址指到自己 fork 的，只校正加速前缀（大文件走 BIN_HOST）。"""
+    rest = _strip_proxy(url)
+    if not rest:
+        return url
+    m = PATH_RE.match(rest)
+    if not m:
+        return url
+    _owner, _repo, _branch, path = m.groups()
+    md5 = ""
+    if ";md5;" in path:
+        path, _, md5 = path.partition(";md5;")
+    bin_file = path.startswith("jar/") or "/jar/" in path
+    host = BIN_HOST if bin_file else TEXT_HOST
+    return "%shttps://raw.githubusercontent.com/%s/%s/%s" % (host, MINE, BRANCH, path) + (";md5;" + md5 if md5 else "")
+
+
 def fix(url):
     if not isinstance(url, str) or "raw" not in url:
         return url
-    if MINE in url:                     # 已经指过自己的 fork，保持不动
-        return url
+    if MINE in url:                     # 已经指过自己的 fork：只校正加速前缀
+        return _rehost(url)
     rest = _strip_proxy(url)
     if not rest:
         return url
