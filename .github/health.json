@@ -1,10 +1,4 @@
 {
- "https://api.apibdzy.com/api.php/provide/vod": {
-  "fail": 2,
-  "kind": "vod",
-  "last_seen": "2026-12-25",
-  "name": "百度云资源"
- },
  "https://api.maoyanapi.top/api.php/provide/vod": {
   "fail": 3,
   "kind": "vod",
@@ -24,7 +18,7 @@
   "name": "itv_10"
  },
  "https://lovedan.net/api.php/provide/vod": {
-  "fail": 1,
+  "fail": 2,
   "kind": "vod",
   "last_seen": "2026-12-25",
   "name": "艾旦影视"

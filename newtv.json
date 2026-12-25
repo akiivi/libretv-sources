@@ -39,11 +39,10 @@
       "quickSearch": 1,
       "ext": {
         "site": [
-          "https://pomo.mom",
-          "https://pomo4k.mom",
-          "https://www.omo1.cc",
           "https://www.omo2.cc",
-          "https://www.omo3.cc"
+          "https://www.omo3.cc",
+          "https://www.omo1.cc",
+          "https://pomo.mom"
         ]
       },
       "timeout": 60,
@@ -60,9 +59,8 @@
       "changeable": 1,
       "ext": {
         "site": [
-          "http://go.sduc.store",
           "http://sd.sduc.live",
-          "http://shandian.blog"
+          "http://go.sduc.store"
         ]
       },
       "timeout": 60
@@ -96,9 +94,9 @@
       "ext": {
         "site": [
           "https://ogkk.nxog.eu.org",
+          "https://woog.nxog.fun",
           "https://woog.430520.xyz",
-          "https://woog.nxog.eu.org",
-          "https://woog.nxog.fun"
+          "https://woog.nxog.eu.org"
         ]
       },
       "timeout": 60
