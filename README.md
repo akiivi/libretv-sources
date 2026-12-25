@@ -9,7 +9,7 @@
 ![订阅状态](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fakiivi%2Flibretv-sources%2Fmain%2Fbadge.json)
 
 <!-- STATUS_START -->
-> 🕒 **最近一次构建**：2026-12-25 09:38（北京时间） · 状态：✅ 正常
+> 🕒 **最近一次构建**：2026-12-25 09:56（北京时间） · 状态：✅ 正常
 
 | 项目 | 数量 | 说明 |
 | --- | --- | --- |
@@ -32,17 +32,35 @@
 
 ## 📺 电视端：TVBox / FongMi / 影视仓
 
-| 用途 | 订阅地址 | 实测（2026-12-24 家宽） |
+| 用途 | 订阅地址 | 实测（2026-12-25） |
 | --- | --- | --- |
-| **主地址** | `https://ghproxy.net/https://raw.githubusercontent.com/akiivi/libretv-sources/main/tvbox.json` | 200 / 1.6s / 20.1KB，实测提交后立刻拿到新版 |
-| 备用① | `https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/libretv-sources/main/tvbox.json` | 200 / 0.15s，最快，但边缘节点可能压旧版 |
-| 备用② | `https://gh-proxy.org/https://raw.githubusercontent.com/akiivi/libretv-sources/main/tvbox.json` | 200 / 0.9s，**有缓存**：实测提交 10 分钟后仍返回旧版 |
+| **主地址** | `https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/libretv-sources/main/tvbox.json` | 200 / 0.87s / 20.1KB |
+| 备用① | `https://ghproxy.net/https://raw.githubusercontent.com/akiivi/libretv-sources/main/tvbox.json` | 200 / 1.16s，小文件没问题 |
+| 备用② | `https://gh-proxy.org/https://raw.githubusercontent.com/akiivi/libretv-sources/main/tvbox.json` | 200 / 0.67s，**有缓存**：实测提交 10 分钟后仍给旧版 |
 | 备用③ | `https://fastly.jsdelivr.net/gh/akiivi/libretv-sources@main/tvbox.json` | 200 / 0.38s，CDN 可能延迟几小时 |
 | 备用④ | `https://gcore.jsdelivr.net/gh/akiivi/libretv-sources@main/tvbox.json` | 200 / 3.07s，同上会延迟 |
 
 83 个站点 + 16 个直播源 = 原有采集/spider 站 70 个 + **13 个真 4K 层**（网盘原盘、网盘直连、磁力，能出单片 20G+ 那一类）。**81 个站参与全局搜索**（只有「【神秘的哥哥们】」和「配置中心」这两个纯入口站不进搜索），见下面「搜索」。
 
-> ⚠️ 所有加速线路都有边缘缓存，只是长短不同：改完立刻看，可能拿到的还是上一版（今天实测过 gh-proxy.org 提交 10 分钟后仍给旧版）。箱子里看着没变，就换表里另一条地址重载，或过几分钟再试。想强制刷 jsDelivr 那条，打开 `https://purge.jsdelivr.net/gh/akiivi/libretv-sources@main/tvbox.json`。
+> ⚠️ 所有加速线路都有边缘缓存，只是长短不同：改完立刻看，可能拿到的还是上一版。箱子里看着没变，就换表里另一条地址重载，或过几分钟再试。想强制刷 jsDelivr 那条，打开 `https://purge.jsdelivr.net/gh/akiivi/libretv-sources@main/tvbox.json`。
+
+### 电视上首次加载要十几秒，正常吗
+
+不正常，而且已经修了。关键是要分清「配置文件」和「配置文件里让播放器去拉的东西」：
+
+| 东西 | 大小 | 什么时候拉 |
+| --- | --- | --- |
+| 配置文件 `tvbox.json` | 20KB | 每次重载配置 |
+| 全局 spider（`fan.txt`） | 1.41MB | 首次加载、或换了内核 |
+| 4K 站点级 jar（`spider.jar`） | 1.77MB | 首次进 4K 站 |
+
+配置文件自己 0.9 秒就下来了，慢的是后两个 1MB 级的大文件。**原来这两个走 ghproxy.net，实测只有 85–91KB/s**：1.41MB 要 15.4 秒、1.77MB 要 20 秒，加起来近 40 秒；而壳子的网络超时又常在 15 秒左右，所以表现就是“转半天，有时直接失败”。
+
+2026-12-25 已把大二进制全部改走 **gh-proxy.com**（实测同一个 jar 是 688–831KB/s，快 8–9 倍，md5 逐次校对一致），首次加载从“近 40 秒、还可能超时”降到 **4 秒左右**。电视上还觉得慢，看这三件事：
+
+1. 配置地址用表里的**主地址**（gh-proxy.com），不要用 jsDelivr 那两条。
+2. 盒子把 jar 缓存在本地，第二次进同一个站会快很多；如果每次都要等，是盒子存储/内存紧，不是源的事。
+3. 4K 网盘站本身要走网盘直链，播 20G+ 原盘卡是带宽问题，和“加载配置慢”是两件事。
 
 ---
 
@@ -89,23 +107,23 @@
 
 | 用途 | 地址 |
 | --- | --- |
-| **多仓（推荐）** | `https://ghproxy.net/https://raw.githubusercontent.com/akiivi/libretv-sources/main/multi.json` |
-| 多仓备用 | `https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/libretv-sources/main/multi.json` |
+| **多仓（推荐）** | `https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/libretv-sources/main/multi.json` |
+| 多仓备用 | `https://ghproxy.net/https://raw.githubusercontent.com/akiivi/libretv-sources/main/multi.json` |
 
 填进去后，壳子的「设置 → 配置 / 线路」里会出现 5 条，点一下就切：
 
 - 🏠 **全部 83 站（主仓）** — 就是原来的 `tvbox.json`，什么都不少
 - 🔥 **4K 专线 13 站** — 只有那 13 个真 4K 网盘/磁力站，第一屏全是单片 20G+ 那一类
 - 🎬 **电影专线 54 站** — 13 个 4K 站 + 41 个电影向采集站；动漫 / 少儿 / 听书 / 广播 / 直播 / 教学 / MV 不放进这一路
-- 🔁 全部（备用线 `gh-proxy.com`）、🔥 4K（备用线）
+- 🔁 全部（备用线 `ghproxy.net`）、🔥 4K（备用线）
 
 分片也可以单独填（不想要多仓界面时）：
 
 | 分片 | 地址 |
 | --- | --- |
-| 只要 4K | `https://ghproxy.net/https://raw.githubusercontent.com/akiivi/libretv-sources/main/4k.json` |
-| 只要电影向 | `https://ghproxy.net/https://raw.githubusercontent.com/akiivi/libretv-sources/main/movie.json` |
-| 备用线把域名换成 `https://gh-proxy.com/` | 路径不变 |
+| 只要 4K | `https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/libretv-sources/main/4k.json` |
+| 只要电影向 | `https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/libretv-sources/main/movie.json` |
+| 备用线把域名换成 `https://ghproxy.net/` | 路径不变 |
 
 **没有删站。** `tvbox.json` 仍然是 83 站一个没少，分片只是同一批站点定义换了个入口：站点整块复制、`ext`/`jar`/`spider` 原样带走，跟主仓同源同版。少了哪个站，主仓里一定还在。
 
@@ -128,8 +146,8 @@ TVBox 系壳子（TVBox 原版、FongMi、影视仓、NewTV2 这些二改）设�
 
 | 用途 | 地址 | 实测（2026-12-25） |
 | --- | --- | --- |
-| 电视直播（TVBox txt，3 个分组） | `https://ghproxy.net/https://raw.githubusercontent.com/akiivi/tvbox/master/list.txt` | 200 / 1.1s / 16KB |
-| 电台广播（6 个分组） | `https://ghproxy.net/https://raw.githubusercontent.com/akiivi/tvbox/master/radio.txt` | 200 / 1.7s / 106KB |
+| 电视直播（TVBox txt，3 个分组） | `https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/list.txt` | 200 / 0.90s / 16KB |
+| 电台广播（6 个分组） | `https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/radio.txt` | 200 / 1.22s / 106KB |
 
 > 那 16 条里的外部直播源（范明明 ipv6、YanG、肥猫…）在构建机上实测是 503，那是**屏蔽海外 IP**，国内家宽通常正常——不要当“死站”判据。自建那两条是自己托管，两边都能拉。
 
@@ -159,7 +177,7 @@ TVBox 系壳子（TVBox 原版、FongMi、影视仓、NewTV2 这些二改）设�
 ## ⚠️ 使用注意
 
 1. **两个地址不能混用。** LibreTV 读不了 `tvbox.json`，TVBox 也读不了 `libretv-sources.json`。
-2. **jsDelivr 的 `@main` 有缓存**，最长可能压 12 小时；想要“改完立刻生效”用 ghproxy.net 那条。
+2. **jsDelivr 的 `@main` 有缓存**，最长可能压 12 小时；想要“改完立刻生效”用 gh-proxy.com 那条。
 3. 想强制刷新 CDN 缓存，浏览器打开：`https://purge.jsdelivr.net/gh/akiivi/libretv-sources@main/文件名`
 
 ### 搜索：全开，一个站都不藏
@@ -191,7 +209,7 @@ LibreTV 是浏览器里跑的（hls.js 软解），TVBox 是安卓原生播放�
 `.github/workflows/daily.yml` 跑六步，跑完自动提交：
 
 1. **跟上游** — `build_tvbox.py` 从 `qist/tvbox` 重新拉配置，把 `./js/xxx.js`、`./jar/fan.txt` 这类相对路径改写成结对地址，中文文件名做百分号编码（不编码 gh-proxy 直接返回 400）；再按 `.github/4k_sources.json` 把 4K 层插到首页最前。
-2. **改指自己的仓库 + 兜底** — `rewrite_runtime.py` 把播放器运行时要拉的 `jar` / `fan.txt` / 远程 `js` / 直播列表全部从 `qist/tvbox` 改成自己的 fork `akiivi/tvbox`（jar、fan.txt 走 ghproxy.net，小文本走 gh-proxy.com），再从快照补齐 4K 层、把 4K 整块顶到最前、按 `publish.json` 做数量守门和搜索全开。上游删库不影响已经发出去的订阅。
+2. **改指自己的仓库 + 兜底** — `rewrite_runtime.py` 把播放器运行时要拉的 `jar` / `fan.txt` / 远程 `js` / 直播列表全部从 `qist/tvbox` 改成自己的 fork `akiivi/tvbox`。**大二进制（1.41MB fan.txt、1.77MB spider.jar）2026-12-25 起统一走 gh-proxy.com**（实测 688–831KB/s；ghproxy.net 只有 85–91KB/s，1MB 级的包要 15–20 秒，电视端直接超时），小文本也走同一条。改完再从快照补齐 4K 层、把 4K 整块顶到最前、按 `publish.json` 做数量守门和搜索全开。上游删库不影响已经发出去的订阅。
 3. **拆多仓和分片** — `build_variants.py` 只读 `tvbox.json`，产出 `multi.json`（5 条线路）、`4k.json`（13 站）、`movie.json`（54 站）。4K 站少于 `min_4k`、或电影分片少于 30 站，这一次就不写文件，线上保持上一版——分片不会出现“今天有明天空”。
 4. **剔死源（只针对 LibreTV 那份）** — `check_sources.py` 每条试 2 轮，**连续 3 天不通才剔除**；剔除的进观察名单，每天继续探，一恢复自动加回（实测逻辑在 `.github/check_sources.py` 第 104–121 行）。**范围要说清**：查的是 `libretv-sources.json` 里的采集源和直播源；TVBox 那 83 个站是 jar 解析类，没有能用 HTTP 状态判活的接口，所以**不做每日测活**——4K 那 13 个是 2026-12-24 一次性实测，之后靠快照兜底，不逐站探。
 5. **补新源** — `discover_sources.py` 从 5 个公开源清单收集候选，按「域名 + 路径」去重（忽略 http/https、`api.php`、`/at/json` 这些差异），测活通过的才收，总量封顶 90。
