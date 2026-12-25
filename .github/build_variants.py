@@ -7,6 +7,7 @@
   multi.json   多仓（{"urls":[{name,url}]}），影视仓 / FongMi 里可切线路
   4k.json      只装真 4K 网盘站（顺序 = 4k_sources.json 的 pick，磁力/P2P 站剔除）
   movie.json   4K 层 + 电影向采集站（动漫/少儿/听书/广播/直播/教学等不进）
+  lite.json    轻量线：4K 网盘站 + 快手线采集站（约 16 站），专治 80 站全局搜索要等太久
 
 设计约束：
   1. 站点定义整块复制，不做任何改写 —— ext/api/jar 原样保留，保证与主仓同源同版。
@@ -49,6 +50,10 @@ MIN_MOVIE = 30
 # 壳子会把它当成首页/接口接管掉，所以也不进 4k.json 这一路。
 # （主仓 tvbox.json 里这些站照旧保留，只是不进 4K 专线）
 PURE_4K_DROP = ["磁力", "P2P", "配置中心"]
+
+# 轻量线只认「快手线」（.github/fast_sources.json 里那几个实测 <2s 的采集站，站名前缀是闪电）
+FAST_PREFIX = "⚡"
+MIN_LITE = 12
 
 
 def load(path):
@@ -126,11 +131,26 @@ def main():
               file=sys.stderr)
         return 0
 
+    # ---- 轻量分片：4K 网盘站 + 快手线采集站，全局搜索不必等 80 个站 ----
+    lite = None
+    if fourk_pure is not None:
+        fast = [s for s in sites if str(s.get("name", "")).strip().startswith(FAST_PREFIX)
+                and not any(k in str(s.get("name", "")) for k in PURE_4K_DROP)]
+        cand = list(fourk_pure) + fast
+        if len(cand) >= MIN_LITE:
+            lite = cand
+        else:
+            print(f"✗ 轻量线只有 {len(cand)} 站（门槛 {MIN_LITE}），本次不写 lite.json" , file=sys.stderr)
+
     if fourk_pure is None:
         n_all = len(load(ROOT / "4k.json").get("sites", [])) if (ROOT / "4k.json").exists() else 0
     else:
         n_all = dump(ROOT / "4k.json", shard(data, fourk_pure))
     n_movie = dump(ROOT / "movie.json", shard(data, movie))
+    if lite is None:
+        n_lite = len(load(ROOT / "lite.json").get("sites", [])) if (ROOT / "lite.json").exists() else 0
+    else:
+        n_lite = dump(ROOT / "lite.json", shard(data, lite))
 
     # ---- 多仓：每条 = 一个分片 × 一条线路 ----
     def url(line_idx, path):
@@ -139,6 +159,7 @@ def main():
     urls = [
         {"name": f"🏠 全部 {len(sites)} 站（主仓）", "url": url(0, "tvbox.json")},
         {"name": f"🔥 4K 专线 {n_all} 站（真 4K 网盘）", "url": url(0, "4k.json")},
+        {"name": f"⚡ 轻量线 {n_lite} 站（4K + 快线）", "url": url(0, "lite.json")},
         {"name": f"🎬 电影专线 {n_movie} 站（4K + 电影采集）", "url": url(0, "movie.json")},
         {"name": f"🔁 全部站（备用线 {LINE[1][0]}）", "url": url(1, "tvbox.json")},
         {"name": "🔥 4K 专线（备用线）", "url": url(1, "4k.json")},
@@ -148,10 +169,11 @@ def main():
 
     print(f"✓ multi.json：{len(urls)} 条线路")
     print(f"✓ 4k.json：{n_all} 站")
+    print(f"✓ lite.json：{n_lite} 站")
     print(f"✓ movie.json：{n_movie} 站")
 
     # ---- 自检：单仓必须带 spider，否则 csp_* 站全废 ----
-    for f in ("4k.json", "movie.json"):
+    for f in ("4k.json", "lite.json", "movie.json"):
         d = load(ROOT / f)
         assert d.get("spider"), f"{f} 缺 spider"
         assert d.get("sites"), f"{f} 缺 sites"
