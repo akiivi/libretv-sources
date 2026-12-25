@@ -9,22 +9,21 @@
 ![订阅状态](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fakiivi%2Flibretv-sources%2Fmain%2Fbadge.json)
 
 <!-- STATUS_START -->
-> 🕒 **最近一次构建**：2026-12-25（北京时间） · 状态：✅ 正常
+> 🕒 **最近一次构建**：2026-12-25 15:15（北京时间） · 状态：✅ 正常
 
 | 项目 | 数量 | 说明 |
 | --- | --- | --- |
 | 主仓站点 | **83** | 门槛 ≥ 60 |
-| 其中 4K 站 | **15** | 只算真 4K 网盘/磁力 |
-| 参与搜索 | **42** | 直播/听书/少儿/动漫等附属站退搜，站还在、点得开 |
-| 站点级 jar | **0** | 主仓不挂 jar，走全局 fan.txt |
-| 直播源 | **16** | 内嵌在配置里 |
-| 4K 专线 | **15** | `4k.json`，玩偶哥哥置顶 |
-| 电影专线 | **54** | `movie.json` |
-| 轻量线 | **11** | `lite.json` |
+| 其中 4K 站 | **15** | 门槛 ≥ 11，只算真 4K 网盘/磁力 |
+| 参与搜索 | **42** | 除 2 个纯入口站外全开 |
+| 站点级 jar | **0** | 指自己的 fork `akiivi/tvbox` |
+| 直播源 | **16** | 跟 tvbox.json 同步刷新 |
+| 4K 专线 | **15** | `4k.json` |
+| 电影专线 | **54** | `movie.json`（4K + 电影采集） |
 | LibreTV 源 | **74** | `libretv-sources.json` |
 | 观察名单 | **4** | 连续 3 天不通、已移出，恢复自动加回 |
 
-机器可读：`status.json` · 徽章：`badge.json`
+机器可读：`status.json` · 徽章：`badge.json`（shields.io endpoint）
 <!-- STATUS_END -->
 
 上面这张表每次构建由 `.github/build_status.py` 自动重写，数字取自产物本身。它说明“这次构建出来的订阅完不完整”，**不是**“某个站方此刻快不快”——站方速度天天变，写进状态页只会变成假指标。
