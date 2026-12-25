@@ -38,14 +38,16 @@ jobs:
         # 数量不够时脚本自己跳过，线上保持上一版，不会把分片写成空的。
         run: python .github/build_variants.py
 
-      - name: 1.65 4K 线首选站置顶（玩偶哥哥，走全局 fan.txt 不挂 jar）
-        # 用户指定首选站，放在 4k.json 第一位；脚本自己判定，找不到就不改。
+      - name: 1.65 4K 线老站置顶（玩偶哥哥 / 盘她盘它三盘 / 夸搜米搜）
+        # 用户指定：惯用的老站必须留在电影线最前，新筛的 4K 站只做补充。
+        # 这些站是 csp_*Guard，走全局 fan.txt，不能挂站点级 jar。
         run: python .github/build_4k_preferred.py
 
-      - name: 1.7 出 newtv 兼容分片（无站点级 jar）
-        # 玩偶哥哥系壳（NewTV2 5.8.x）遇到站点级 jar 会整页搜索空白，
-        # 这一片把它们摘掉，专供这类壳使用；主仓与其它分片不受影响。
-        run: python .github/build_newtv.py
+      - name: 1.7 产物整形（对齐官方形态 + 生成 newtv 副本）
+        # 补回 parses/rules/flags/doh/logo/wallpaper 六个顶层字段、主仓去掉站点级 jar、
+        # 钉住 fan.txt 真实指纹 —— 这三样合起来才是 NewTV2 白屏的真因。
+        # FongMi 的 4k/lite/movie 反过来要挂 jar，这里一并处理。
+        run: python .github/patch_shape.py
 
       - name: 2. 测活并剔除失效的 LibreTV 源
         run: python .github/check_sources.py
@@ -70,7 +72,6 @@ jobs:
           git push
 
       - name: 4. 通知 jsDelivr 刷缓存
-        # @main 默认会缓存，提交后主动 clear，减少「改了但没生效」的等待
         run: |
           for f in libretv-sources.json tvbox.json multi.json 4k.json movie.json newtv.json status.json badge.json; do
             curl -s --max-time 30 "https://purge.jsdelivr.net/gh/akiivi/libretv-sources@main/$f" > /dev/null || true
