@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""4K 专线（4k.json）的站序编排：老站置顶 + 新站只往末尾补。
+"""4K 专线（4k.json）的站序编排：老站置顶 + 清晰度优先 + 新站只往末尾补。
 
 用户定的规矩（2026-12-25 反复强调）：
   1) 他最早用惯、最信任的那批站（玩偶哥哥、盘她/盘它三盘、夸搜/米搜夸父）
      必须留在电影线里并排最前，任何调整都只能在这个基础上做加法；
-  2) 后来找的真 4K 原盘站（泡泡/闪电/蜡笔/颂歌/花卷）、磁力 Remux
-     （荐片/疾雷吧）是补充，只能排在后面；
-  3) 新补的网盘搜索站同样只能追加到最末尾，绝不插到老站前面。
+  2) 后来找的真 4K 原盘站、磁力 Remux 是补充，排老站后面；
+  3) 新补的网搜站同样只能追加到最末尾，绝不插到老站前面；
+  4) “更清晰的提上去”：老站之后先放真原盘/Remux，网盘分享（多为压制版）排后面。
 
 为什么老站要单独处理：它们全是 csp_*Guard，类在全局 fan.txt 的 guard 内核里。
 build_variants.py 会给 4K 分片里 pick 名单的站挂站点级 spider.jar，挂上反而
@@ -56,6 +56,21 @@ APPEND_PW = [
     ("快映 | 4K", ["http://38.76.197.172:12521", "http://xhban.xyz"]),
 ]
 PW_TEMPLATE = "闪电 | 4K"   # 同内核同类的现成站，复制它的字段结构
+
+# 老站之后的“清晰度优先”排法（2026-12-25 用户要求：更清晰的片子优先显示）。
+# 依据：泡泡是 4K 原盘站、荐片/疾雷吧/新6V 是 UHD Remux 种子（单片 20G+），
+# 这几个出的是真原盘；闪电/蜡笔/颂歌/花卷是网盘分享，多为压制版，排它们后面。
+# 只调顺序，一个站都不删；没列进这里的站（后补的网搜站）自动排在最后。
+ORDER_AFTER_LEGACY = [
+    "泡泡 | 4K",
+    "荐片 | 磁力",
+    "疾雷吧 | 磁力",
+    "🧲新6V┃磁力",
+    "闪电 | 4K",
+    "蜡笔 | 4K",
+    "颂歌 | 4K",
+    "花卷 | 4K",
+]
 
 # 从饭太硬配置里取的站（跨内核兼容的那一个），只追加到末尾
 FTY_URLS = [
@@ -171,7 +186,15 @@ def main():
 
     used = set(added) | set(tail_added)
     rest = [s for s in (cur.get("sites") or []) if str(s.get("name", "")).strip() not in used]
-    out = {"sites": head + rest + tail}
+    body = rest + tail
+    order = {n.strip(): i for i, n in enumerate(ORDER_AFTER_LEGACY)}
+
+    def _rank(x):
+        nm = str(x.get("name", "")).strip()
+        return (0, order[nm]) if nm in order else (1, 0)
+
+    body = sorted(body, key=_rank)      # 稳定排序：没列出的保持原相对顺序，排在最后
+    out = {"sites": head + body}
     for k in ("lives", "spider", "wallpaper", "flags", "logo", "notice", "parses", "rules", "doh"):
         if cur.get(k):
             out[k] = cur[k]
