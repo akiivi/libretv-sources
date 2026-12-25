@@ -43,11 +43,16 @@ jobs:
         # 这些站是 csp_*Guard，走全局 fan.txt，不能挂站点级 jar。
         run: python .github/build_4k_preferred.py
 
-      - name: 1.7 产物整形（对齐官方形态 + 生成 newtv 副本）
+      - name: 1.7 产物整形（对齐官方形态 + 附属站退搜 + 生成 newtv 副本）
         # 补回 parses/rules/flags/doh/logo/wallpaper 六个顶层字段、主仓去掉站点级 jar、
         # 钉住 fan.txt 真实指纹 —— 这三样合起来才是 NewTV2 白屏的真因。
-        # FongMi 的 4k/lite/movie 反过来要挂 jar，这里一并处理。
+        # 同时把直播/听书/广播/少儿/动漫/官源 js 这类附属站摘出聚合搜索（站不删）。
         run: python .github/patch_shape.py
+
+      - name: 1.75 4K 镜像优选（剔死域名与拖后腿的镜像，站不删）
+        # 泡泡 omo2.cc（4.15s）、闪电 go.sduc.store（12s）/ shandian.blog（503）、
+        # 蜡笔 fmcf.fun（连不上）/ mmpanpan.site（503）、颂歌 nxog.fun（3.43s）全部剔掉。
+        run: python .github/tune_4k_domains.py
 
       - name: 2. 测活并剔除失效的 LibreTV 源
         run: python .github/check_sources.py
@@ -73,7 +78,7 @@ jobs:
 
       - name: 4. 通知 jsDelivr 刷缓存
         run: |
-          for f in libretv-sources.json tvbox.json multi.json 4k.json movie.json newtv.json status.json badge.json; do
+          for f in libretv-sources.json tvbox.json multi.json 4k.json movie.json lite.json newtv.json status.json badge.json; do
             curl -s --max-time 30 "https://purge.jsdelivr.net/gh/akiivi/libretv-sources@main/$f" > /dev/null || true
             echo "已请求刷新 $f"
           done
