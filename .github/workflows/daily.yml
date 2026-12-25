@@ -10,9 +10,12 @@ on:
 permissions:
   contents: write
 
+# 连续 push（比如一次改 README、一次删文件）会触发多轮；之前是排队跑，
+# 后来的那一轮常因为“状态已被前一轮改过”而 exit 1，白白报一个红叉。
+# 改成后来者顶掉前面的：只建最新一份，也避免两次构建抢着推同一个分支。
 concurrency:
   group: daily
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   maintain:
@@ -49,15 +52,17 @@ jobs:
         # 同时把直播/听书/广播/少儿/动漫/官源 js 这类附属站摘出聚合搜索（站不删）。
         run: python .github/patch_shape.py
 
-      - name: 1.75 4K 镜像优选（剔死域名与拖后腿的镜像，站不删）
-        # 泡泡 omo2.cc（4.15s）、闪电 go.sduc.store（12s）/ shandian.blog（503）、
-        # 蜡笔 fmcf.fun（连不上）/ mmpanpan.site（503）、颂歌 nxog.fun（3.43s）全部剔掉。
+      - name: 1.75 4K 镜像优选（站不删，按当天实测速度重排镜像）
+        # 每个 4K 站的多镜像并发测两次，首包快的排前面（壳默认用第一个）；
+        # 当天可用镜像不足 2 个就原样不动，不据海外构建机的 503 判死。
         run: python .github/tune_4k_domains.py
 
       - name: 2. 测活并剔除失效的 LibreTV 源
         run: python .github/check_sources.py
 
       - name: 3. 自动补新源
+        # 纯锦上添花的一步：拉公开仓库找新源。它挂了不该让整轮构建变红。
+        continue-on-error: true
         run: python .github/discover_sources.py
 
       - name: 3.5 生成对外状态页（status / 徽章 / README 状态块）
