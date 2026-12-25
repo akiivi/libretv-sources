@@ -44,6 +44,10 @@ jobs:
       - name: 3. 自动补新源
         run: python .github/discover_sources.py
 
+      - name: 3.5 生成对外状态页（status / 徽章 / README 状态块）
+        # 放在最后一步：此时 tvbox / 4k / movie / libretv 与观察名单都是本轮最终值。
+        run: python .github/build_status.py
+
       - name: 提交变更
         run: |
           git config user.name "github-actions[bot]"
@@ -59,7 +63,7 @@ jobs:
       - name: 4. 通知 jsDelivr 刷缓存
         # @main 默认会缓存，提交后主动 clear，减少「改了但没生效」的等待
         run: |
-          for f in libretv-sources.json tvbox.json multi.json 4k.json movie.json; do
+          for f in libretv-sources.json tvbox.json multi.json 4k.json movie.json status.json badge.json; do
             curl -s --max-time 30 "https://purge.jsdelivr.net/gh/akiivi/libretv-sources@main/$f" > /dev/null || true
             echo "已请求刷新 $f"
           done
