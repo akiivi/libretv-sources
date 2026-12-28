@@ -13,6 +13,10 @@
   3. 所以本脚本把 AkiraNyx 的 20 路（含 CCTV-4K / CCTV-16 4K 实测 2160p25
      15~16Mbps）放在每个台的最前面，Gitee 那 250 条作为多码率备线排在后面。
 
+2026-12-28 晚 用户要求：壳里直播源太多太乱，精简。
+  另外加一条公网测试源（hacks.tools 央视分类，海外实测每条 200 可拉），
+  用来区分「福建移动 CDN 限制」还是「壳/网络问题」。
+
 每天：
   1. 拉 AkiraNyx/cctv-iptv 的 cctv.m3u（GitHub，Actions 必达，每日自检）；
   2. 拉 Gitee 《福建PLTV移动CDN版》补卫视与地方台（raw → API 两级回退）；
@@ -41,6 +45,11 @@ LIVE_NAME = "奶牛直播•福建移动"
 LIVE_URL = CDN
 BACKUP_NAME = "奶牛直播•备用入口"
 BACKUP_URL = "https://gh-proxy.org/https://raw.githubusercontent.com/akiivi/libretv-sources/main/live.txt"
+TEST_NAME = "奶牛直播•通用测试源"
+TEST_URL = ("https://live.hacks.tools/tv/ipv4/categories/"
+            "%E5%A4%AE%E8%A7%86%E9%A2%91%E9%81%93.txt")   # 央视分类：CCTV5/8/12/13/16 + CGTN
+RADIO_NAME = "初秋语•电台"
+
 LOGO = "https://gh-proxy.com/https://raw.githubusercontent.com/fanmingming/live/main/tv/{name}.png"
 EPG = "http://epg.cdn.loc.cc/?ch={name}&date={date}"
 
@@ -175,24 +184,23 @@ def entry(name, url):
     return {"name": name, "type": 0, "url": url, "playerType": 2, "epg": EPG, "logo": LOGO}
 
 
-def fix_lives(cfg):
+def prune_lives(cfg):
+    """按用户要求精简：直播源只留 4 条，其余（已死的 tv.iill.top / 范明明 ipv6 /
+    YueChan 组播 / 404 的 MemoryC、肥猫、Ray、俊于 / 无用的油管等）全部删掉。"""
     lives = cfg.get("lives")
-    if not isinstance(lives, list) or not lives:
+    if not isinstance(lives, list):
         return 0
-    n, main_idx = 0, None
-    for i, x in enumerate(lives):
-        if str(x.get("name", "")) in ("范明明•ipv4", LIVE_NAME, "奶牛直播•每日体检"):
-            x.update({"type": 0, "url": LIVE_URL, "playerType": 2, "epg": EPG, "logo": LOGO})
-            x["name"] = LIVE_NAME
-            main_idx, n = i, n + 1
+    before = len(lives)
+    keep_radio = None
+    for x in lives:
+        if isinstance(x, dict) and str(x.get("name", "")) == RADIO_NAME:
+            keep_radio = x
             break
-    if main_idx is None:
-        lives.insert(1, entry(LIVE_NAME, LIVE_URL))
-        main_idx, n = 1, n + 1
-    if not any(str(x.get("name", "")) == BACKUP_NAME for x in lives):
-        lives.insert(main_idx + 1, entry(BACKUP_NAME, BACKUP_URL))
-        n += 1
-    return n
+    out = [entry(LIVE_NAME, LIVE_URL), entry(BACKUP_NAME, BACKUP_URL), entry(TEST_NAME, TEST_URL)]
+    if keep_radio is not None:
+        out.append(keep_radio)
+    cfg["lives"] = out
+    return before - len(out)
 
 
 def main():
@@ -207,10 +215,9 @@ def main():
         except Exception:
             print("  [skip] %s 不是合法 JSON" % f)
             continue
-        n = fix_lives(cfg)
-        if n:
-            p.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            print("✓ %-12s 直播源修正 %d 处" % (f, n))
+        n = prune_lives(cfg)
+        p.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print("✓ %-12s 直播源精简：%d 条 → %d 条" % (f, n + len(cfg.get("lives") or []), len(cfg.get("lives") or [])))
     return 0
 
 
