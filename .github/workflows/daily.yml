@@ -52,6 +52,12 @@ jobs:
         # 同时把直播/听书/广播/少儿/动漫/官源 js 这类附属站摘出聚合搜索（站不删）。
         run: python .github/patch_shape.py
 
+      - name: 1.8 自建直播清单（m3u 转 txt 存本仓，避开被污染的域名）
+        # live.fanmingming.com / tv.iill.top 国内已被 DNS 污染（解析到 Facebook 段），
+        # 壳子拉列表必然“取得失败”。这里每天把社区体检好的 m3u 转成 txt 存进本仓，
+        # 再把配置里那几条死域名换成自己的 live.txt。
+        run: python .github/build_live.py
+
       - name: 1.75 4K 镜像优选（站不删，按当天实测速度重排镜像）
         # 每个 4K 站的多镜像并发测两次，首包快的排前面（壳默认用第一个）；
         # 当天可用镜像不足 2 个就原样不动，不据海外构建机的 503 判死。
@@ -83,7 +89,7 @@ jobs:
 
       - name: 4. 通知 jsDelivr 刷缓存
         run: |
-          for f in libretv-sources.json tvbox.json multi.json 4k.json movie.json lite.json newtv.json status.json badge.json; do
+          for f in libretv-sources.json tvbox.json multi.json 4k.json movie.json lite.json newtv.json status.json badge.json live.txt; do
             curl -s --max-time 30 "https://purge.jsdelivr.net/gh/akiivi/libretv-sources@main/$f" > /dev/null || true
             echo "已请求刷新 $f"
           done
