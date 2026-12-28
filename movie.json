@@ -25,11 +25,8 @@
       "quickSearch": 1,
       "ext": {
         "site": [
-          "https://pomo.mom",
           "https://pomo4k.mom",
-          "https://www.omo1.cc",
-          "https://www.omo2.cc",
-          "https://www.omo3.cc"
+          "https://www.omo1.cc"
         ]
       },
       "timeout": 60,
@@ -47,8 +44,8 @@
       "changeable": 1,
       "ext": {
         "site": [
-          "http://go.sduc.store",
-          "http://sd.sduc.live"
+          "http://sd.sduc.live",
+          "http://go.sduc.store"
         ]
       },
       "timeout": 60,
