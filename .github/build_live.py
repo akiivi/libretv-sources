@@ -3,18 +3,22 @@
 """自建直播清单：把社区每天体检的 m3u 转成 TVBox 最好吃的 txt，自己存一份。
 
 为什么要有这一步（2026-12-28 实测定论）：
-  live.fanmingming.com 和 tv.iill.top 这两个直播域名在国内已经被 DNS 污染
-  —— 解析出来是 Facebook 的 IPv6 段（2a03:2880:...:face:b00c），壳子拉列表
-  必然“取得失败”。换成 GitHub raw + gh-proxy 就通（实测 200）。
-  另外上游的 ipv4.m3u 已经下线，现在叫 index.m3u（94 条）和 itv.m3u（189 条）。
+  1. live.fanmingming.com / tv.iill.top 这两个直播域名国内已被 DNS 污染
+     （解析出来是 Facebook 的 IPv6 段 2a03:2880:...:face:b00c），壳子拉列表
+     必然“取得失败”。换成 GitHub raw + 加速就通。
+  2. 上游的 ipv4.m3u 已下线，现在叫 index.m3u（94 条）和 itv.m3u（189 条）。
+  3. 用户家是移动宽带 —— m3u 里各运营商的源是混着排的，第一个往往是广东联通
+     之类的异地鉴权源，移动用户点开就卡（索引 2~4KB 拿到、切片拉不动）。
+     所以这里按运营商重排：咪咕云 > 移动 OTT > 银河 gitv > 华数 > 其他，
+     保证每个台的第一条线路就是移动宽带最可能直接能播的那条。
 
-所以这里每天：
-  1. 从 gh-proxy 拉 index.m3u + itv.m3u；
-  2. 解析成 txt（CCTV / 卫视 / 精品 三组，CCTV 频道名统一成 CCTV1..N）；
+每天：
+  1. 从加速站拉 index.m3u + itv.m3u；
+  2. 解析成 txt（CCTV / 卫视 / 精品 三组，CCTV 统一成 CCTV1..N，移动系排前）；
   3. 写 live.txt 存进本仓，壳子直接吃 txt，不依赖任何被污染的域名；
-  4. 顺手把配置里指向被污染域名的那几条直播源换成自己的 live.txt / 代理地址。
+  4. 顺手把配置里指向被污染域名的直播源换成自己的 live.txt / 代理地址。
 
-守门：两个 m3u 都拉不到就整步跳过，不写 live.txt、不动配置。
+守门：央视一条都拿不到就整步跳过，不写 live.txt、不动配置。
 """
 import json
 import pathlib
@@ -29,11 +33,22 @@ PROXY = "https://gh-proxy.com/"
 RAW_FMM = "https://raw.githubusercontent.com/fanmingming/live/main/tv/m3u/"
 SRC = [PROXY + RAW_FMM + "index.m3u", PROXY + RAW_FMM + "itv.m3u"]
 
+# 主入口走 jsDelivr（有国内节点）；备用走 gh-proxy.org。两个入口互为响本地。
+CDN = "https://cdn.jsdelivr.net/gh/akiivi/libretv-sources@main/live.txt"
 LIVE_NAME = "奶牛直播•每日体检"
-LIVE_URL = PROXY + "https://raw.githubusercontent.com/akiivi/libretv-sources/main/live.txt"
+LIVE_URL = CDN
+BACKUP_NAME = "奶牛直播•备用入口"
+BACKUP_URL = "https://gh-proxy.org/https://raw.githubusercontent.com/akiivi/libretv-sources/main/live.txt"
 IPV6_URL = PROXY + RAW_FMM + "ipv6.m3u"
 LOGO = PROXY + "https://raw.githubusercontent.com/fanmingming/live/main/tv/{name}.png"
 EPG = "http://epg.cdn.loc.cc/?ch={name}&date={date}"
+
+# 运营商优先级：越小越靠前。实测用户家是移动宽带。
+CARRIER = ("cmvideo.cn",    # ① 移动咕咪云，全国移动宽带通用
+           "chinamobile",   # ② 移动 OTT
+           "gitv.tv",      # ③ 银河，移动魔百和也在用
+           "migu",         # ④ 咪咕其它域名
+           "wasu")         # ⑤ 华数
 
 FILES = ("tvbox.json", "newtv.json", "4k.json", "lite.json", "movie.json")
 UA = {"User-Agent": "okhttp/3.15"}
@@ -75,6 +90,13 @@ def group_of(name, g):
     return "精品"
 
 
+def carrier_rank(url):
+    for i, k in enumerate(CARRIER):
+        if k in url:
+            return i
+    return len(CARRIER)
+
+
 def build_txt():
     rows, seen = [], set()
     for u in SRC:
@@ -97,7 +119,7 @@ def build_txt():
 
     def sort_key(r):
         m = re.match(r'CCTV(\d+)$', r[0])
-        return (order[r[2]], int(m.group(1)) if m else 99, r[0])
+        return (order[r[2]], int(m.group(1)) if m else 99, carrier_rank(r[1]), r[0])
 
     rows.sort(key=sort_key)
     lines, last = [], None
@@ -111,34 +133,49 @@ def build_txt():
         print("✗ 只有 %d 条，太少，不写" % len(rows))
         return 0
     OUT.write_text(txt, encoding="utf-8")
-    print("✓ live.txt：%d 条（央视 %d）%d 字节"
-          % (len(rows), sum(1 for r in rows if r[2] == "CCTV"), len(txt)))
+    mob = sum(1 for r in rows if carrier_rank(r[1]) < len(CARRIER))
+    print("✓ live.txt：%d 条（央视 %d，移动系 %d）%d 字节"
+          % (len(rows), sum(1 for r in rows if r[2] == "CCTV"), mob, len(txt)))
     return len(rows)
 
 
+def entry(name, url):
+    return {"name": name, "type": 0, "url": url, "playerType": 2, "epg": EPG, "logo": LOGO}
+
+
 def fix_lives(cfg):
-    """把指向被污染域名的直播源换成自己的；没有就补一条。"""
+    """把指向被污染域名的直播源换成自己的；没有就补上主/备两条。"""
     lives = cfg.get("lives")
     if not isinstance(lives, list) or not lives:
         return 0
-    n, hit = 0, False
-    for x in lives:
-        name = str(x.get("name", ""))
-        if name in ("范明明•ipv4", LIVE_NAME):
+    n, main_idx = 0, None
+    # ① 主入口：把当初那条指错的（或已有同名）原地改过来
+    for i, x in enumerate(lives):
+        if str(x.get("name", "")) in ("范明明•ipv4", LIVE_NAME):
             x.update({"type": 0, "url": LIVE_URL, "playerType": 2, "epg": EPG, "logo": LOGO})
             x["name"] = LIVE_NAME
-            hit = True
+            main_idx = i
             n += 1
-        elif name == "范明明•ipv6":
+            break
+    if main_idx is None:
+        lives.insert(1, entry(LIVE_NAME, LIVE_URL))
+        main_idx, n = 1, n + 1
+    # ② 备用入口：两个入口哪个通都能用
+    if not any(str(x.get("name", "")) == BACKUP_NAME for x in lives):
+        lives.insert(main_idx + 1, entry(BACKUP_NAME, BACKUP_URL))
+        n += 1
+    else:
+        for x in lives:
+            if str(x.get("name", "")) == BACKUP_NAME:
+                x["url"] = BACKUP_URL
+    # ③ 顺手修掉 ipv6 那条的污染域名
+    for x in lives:
+        if str(x.get("name", "")) == "范明明•ipv6":
             if "live.fanmingming" in str(x.get("url", "")):
                 x["url"] = IPV6_URL
                 n += 1
             if "live.fanmingming" in str(x.get("logo", "")):
                 x["logo"] = LOGO
-    if not hit:
-        lives.insert(1, {"name": LIVE_NAME, "type": 0, "url": LIVE_URL,
-                         "playerType": 2, "epg": EPG, "logo": LOGO})
-        n += 1
     return n
 
 
