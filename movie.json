@@ -25,11 +25,9 @@
       "quickSearch": 1,
       "ext": {
         "site": [
-          "https://pomo.mom",
           "https://pomo4k.mom",
-          "https://www.omo1.cc",
-          "https://www.omo2.cc",
-          "https://www.omo3.cc"
+          "https://www.omo3.cc",
+          "https://pomo.mom"
         ]
       },
       "timeout": 60,
@@ -47,8 +45,8 @@
       "changeable": 1,
       "ext": {
         "site": [
-          "http://sd.sduc.live",
-          "http://go.sduc.store"
+          "http://go.sduc.store",
+          "http://sd.sduc.live"
         ]
       },
       "timeout": 60,
@@ -65,8 +63,6 @@
       "changeable": 1,
       "ext": {
         "site": [
-          "https://www.fmcf.fun",
-          "https://www.mmpanpan.site",
           "http://tvpanpan.site",
           "http://www.tvpanpan.site"
         ]
@@ -86,9 +82,9 @@
       "ext": {
         "site": [
           "https://ogkk.nxog.eu.org",
-          "https://woog.nxog.eu.org",
           "https://woog.430520.xyz",
-          "https://woog.nxog.fun"
+          "https://woog.nxog.fun",
+          "https://woog.nxog.eu.org"
         ]
       },
       "timeout": 60,
@@ -673,6 +669,14 @@
       "name": "初秋语•ipv4",
       "type": 0,
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/list.txt",
+      "playerType": 2,
+      "epg": "http://epg.cdn.loc.cc/?ch={name}&date={date}",
+      "logo": "https://live.fanmingming.com/tv/{name}.png"
+    },
+    {
+      "name": "范明明•ipv4",
+      "type": 0,
+      "url": "https://live.fanmingming.com/tv/m3u/ipv4.m3u",
       "playerType": 2,
       "epg": "http://epg.cdn.loc.cc/?ch={name}&date={date}",
       "logo": "https://live.fanmingming.com/tv/{name}.png"
