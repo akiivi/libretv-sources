@@ -77,9 +77,11 @@
       "quickSearch": 1,
       "ext": {
         "site": [
+          "https://pomo.mom",
           "https://pomo4k.mom",
-          "https://www.omo3.cc",
-          "https://pomo.mom"
+          "https://www.omo1.cc",
+          "https://www.omo2.cc",
+          "https://www.omo3.cc"
         ]
       },
       "timeout": 60,
@@ -137,8 +139,8 @@
       "changeable": 1,
       "ext": {
         "site": [
-          "http://go.sduc.store",
-          "http://sd.sduc.live"
+          "http://sd.sduc.live",
+          "http://go.sduc.store"
         ]
       },
       "timeout": 60,
@@ -155,6 +157,8 @@
       "changeable": 1,
       "ext": {
         "site": [
+          "https://www.fmcf.fun",
+          "https://www.mmpanpan.site",
           "http://tvpanpan.site",
           "http://www.tvpanpan.site"
         ]
@@ -174,9 +178,9 @@
       "ext": {
         "site": [
           "https://ogkk.nxog.eu.org",
+          "https://woog.nxog.eu.org",
           "https://woog.430520.xyz",
-          "https://woog.nxog.fun",
-          "https://woog.nxog.eu.org"
+          "https://woog.nxog.fun"
         ]
       },
       "timeout": 60,
@@ -266,12 +270,12 @@
       "logo": "https://live.fanmingming.com/tv/{name}.png"
     },
     {
-      "name": "范明明•ipv4",
+      "name": "奶牛直播•每日体检",
       "type": 0,
-      "url": "https://live.fanmingming.com/tv/m3u/ipv4.m3u",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/libretv-sources/main/live.txt",
       "playerType": 2,
       "epg": "http://epg.cdn.loc.cc/?ch={name}&date={date}",
-      "logo": "https://live.fanmingming.com/tv/{name}.png"
+      "logo": "https://gh-proxy.com/https://raw.githubusercontent.com/fanmingming/live/main/tv/{name}.png"
     },
     {
       "name": "YanG•综合",
@@ -298,7 +302,7 @@
     {
       "name": "范明明•ipv6",
       "type": 0,
-      "url": "https://live.fanmingming.com/tv/m3u/ipv6.m3u",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/fanmingming/live/main/tv/m3u/ipv6.m3u",
       "playerType": 2,
       "epg": "http://epg.cdn.loc.cc/?ch={name}&date={date}",
       "logo": "https://logo.wyfc.qzz.io/{name}.png"
