@@ -1,6 +1,6 @@
 {
  "https://api.apibdzy.com/api.php/provide/vod": {
-  "fail": 2,
+  "fail": 3,
   "kind": "vod",
   "last_seen": "2026-12-28",
   "name": "百度云资源"
@@ -22,6 +22,24 @@
   "kind": "vod",
   "last_seen": "2026-12-24",
   "name": "itv_10"
+ },
+ "https://mujiziyuan.com/api.php/provide/vod": {
+  "fail": 1,
+  "kind": "vod",
+  "last_seen": "2026-12-28",
+  "name": "母鸡资源(主站)"
+ },
+ "https://mujiziyuan00.com/api.php/provide/vod": {
+  "fail": 1,
+  "kind": "vod",
+  "last_seen": "2026-12-28",
+  "name": "母鸡资源"
+ },
+ "https://mujiziyuan01.com/api.php/provide/vod": {
+  "fail": 1,
+  "kind": "vod",
+  "last_seen": "2026-12-28",
+  "name": "母鸡资源(镜像)"
  },
  "https://www.qlys.cc/api.php/provide/vod": {
   "fail": 3,

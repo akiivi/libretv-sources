@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-28 20:12:27",
+  "updated_at": "2026-12-28 20:24:27",
   "timezone": "Asia/Shanghai",
   "ok": true,
   "summary": "83 站 · 4K 17 · 可搜 42",
   "tvbox": {
     "sites": 83,
-    "lives": 18,
+    "lives": 4,
     "jar_sites": 0,
     "searchable": 42,
     "fourk": 17,
@@ -14,9 +14,9 @@
     "min_4k": 11
   },
   "libretv": {
-    "sources": 74
+    "sources": 73
   },
-  "quarantined": 4,
+  "quarantined": 5,
   "shards": [
     "🏠 全部 83 站（主仓）",
     "🔥 4K 专线 7 站（原盘 + Remux）",

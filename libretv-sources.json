@@ -1,7 +1,7 @@
 {
  "name": "akiivi 自用源",
  "version": 1,
- "snapshotDate": "2026-12-24",
+ "snapshotDate": "2026-12-28",
  "sources": [
   {
    "name": "虎牙资源",
@@ -50,10 +50,6 @@
   {
    "name": "U酷影视",
    "url": "https://api.ukuapi88.com/api.php/provide/vod"
-  },
-  {
-   "name": "百度云资源",
-   "url": "https://api.apibdzy.com/api.php/provide/vod"
   },
   {
    "name": "母鸡资源",
