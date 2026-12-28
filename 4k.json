@@ -158,6 +158,8 @@
       "changeable": 1,
       "ext": {
         "site": [
+          "https://www.fmcf.fun",
+          "https://www.mmpanpan.site",
           "http://tvpanpan.site",
           "http://www.tvpanpan.site"
         ]
@@ -177,9 +179,9 @@
       "ext": {
         "site": [
           "https://ogkk.nxog.eu.org",
-          "https://woog.nxog.eu.org",
           "https://woog.430520.xyz",
-          "https://woog.nxog.fun"
+          "https://woog.nxog.fun",
+          "https://woog.nxog.eu.org"
         ]
       },
       "timeout": 60,
