@@ -21,6 +21,7 @@
   - 主仓（tvbox.json）：补齐官方顶层字段、去掉站点级 jar；
   - FongMi 分片（4k.json / lite.json / movie.json）：给 pick 里的 4K 层补回 jar；
   - 全部文件：spider 里 jar/fan.txt 的 md5 钉成 fork 的真实值；
+  - 全部文件：补一条范明明 ipv4 直播源（自建 CCTV 清单之外的兜底，只加不删）；
   - newtv.json：生成主仓的完整副本（备用入口）。
 
 守门：主仓少于 60 站、或某个文件不是合法 JSON，就跳过该文件，绝不写坏。
@@ -45,6 +46,18 @@ JAR_FILES = ("4k.json", "lite.json", "movie.json")    # FongMi 这类壳：4K �
 MIN_MAIN = 60
 
 UA = "Mozilla/5.0 (compatible; tvbox-mirror/1.0)"
+
+# 范明明 ipv4 直播源：社区每天自动测活、剔失效流，是国内用的人最多的一份。
+# 自建 list.txt 里 48 条 CCTV 全是移动 OTT 的源（ottrrs.hl.chinamobile.com），
+# 换到电信 / 联通或别的地域可能全空 —— 这条是兜底。只加不删，原有 16 条一条不动。
+IPV4_LIVE = {
+    "name": "范明明•ipv4",
+    "type": 0,
+    "url": "https://live.fanmingming.com/tv/m3u/ipv4.m3u",
+    "playerType": 2,
+    "epg": "http://epg.cdn.loc.cc/?ch={name}&date={date}",
+    "logo": "https://live.fanmingming.com/tv/{name}.png",
+}
 
 # 非影视附属类站点：站保留、点得开、照常能看，只是不参与聚合搜索。
 # 依据：饭太硬（圈内流传最广的那份配置）49 站里只有 32 个参与搜索；我们原来
@@ -71,6 +84,17 @@ def load(p, default=None):
         return json.loads(pathlib.Path(p).read_text(encoding="utf-8"))
     except Exception:
         return default
+
+
+def ensure_ipv4_live(cfg):
+    """补一条范明明 ipv4 直播源，插在自建清单之后；已经有就不动。"""
+    lives = cfg.get("lives")
+    if not isinstance(lives, list) or not lives:
+        return 0
+    if any(str(x.get("name", "")).strip() == IPV4_LIVE["name"] for x in lives):
+        return 0
+    lives.insert(1, dict(IPV4_LIVE))
+    return 1
 
 
 def pin_fan(cfg):
@@ -190,11 +214,14 @@ def main():
         # 4) 附属站退出聚合搜索（站不删，点得开）
         off = tune_search_scope(cfg)
 
+        # 5) 补一条范明明 ipv4 直播源（自建 CCTV 清单之外的兜底，只加不删）
+        n_live = ensure_ipv4_live(cfg)
+
         p.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         n_search = sum(1 for x in sites if x.get("searchable") == 1)
-        print("✓ %-12s 站%3d 补键[%s] %s 指纹%s 附属站退搜 %d 个（剩 %d 个参与搜索）"
+        print("✓ %-12s 站%3d 补键[%s] %s 指纹%s 直播+%d 附属站退搜 %d 个（剩 %d 个参与搜索）"
               % (name, len(sites), ",".join(added) or "-", note,
-                 "已校正" if pinned else "无需", len(off), n_search))
+                 "已校正" if pinned else "无需", n_live, len(off), n_search))
 
     # newtv.json 跟着主仓走：tvbox.json 现在就是官方形态，这份只是给
     # “地址改不了、只想换个名字”的场合留的备用，内容与主仓完全一致。
@@ -207,11 +234,6 @@ def main():
         print("✓ newtv.json 已同步为主仓完整副本（%d 站）" % len(out["sites"]))
     else:
         print("  [skip] tvbox.json 不合格，本次不更新 newtv 副本")
-
-    nnm = sync_multi_names()
-    print("✓ multi.json 线路名已对齐真实站数（改 %d 条）" % nnm)
-
-    return 0
 
 
 if __name__ == "__main__":
