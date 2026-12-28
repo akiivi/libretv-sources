@@ -47,8 +47,9 @@
       "changeable": 1,
       "ext": {
         "site": [
+          "http://go.sduc.store",
           "http://sd.sduc.live",
-          "http://go.sduc.store"
+          "http://shandian.blog"
         ]
       },
       "timeout": 60,
@@ -65,8 +66,6 @@
       "changeable": 1,
       "ext": {
         "site": [
-          "https://www.fmcf.fun",
-          "https://www.mmpanpan.site",
           "http://tvpanpan.site",
           "http://www.tvpanpan.site"
         ]
@@ -680,7 +679,15 @@
     {
       "name": "奶牛直播•每日体检",
       "type": 0,
-      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/libretv-sources/main/live.txt",
+      "url": "https://cdn.jsdelivr.net/gh/akiivi/libretv-sources@main/live.txt",
+      "playerType": 2,
+      "epg": "http://epg.cdn.loc.cc/?ch={name}&date={date}",
+      "logo": "https://gh-proxy.com/https://raw.githubusercontent.com/fanmingming/live/main/tv/{name}.png"
+    },
+    {
+      "name": "奶牛直播•备用入口",
+      "type": 0,
+      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/akiivi/libretv-sources/main/live.txt",
       "playerType": 2,
       "epg": "http://epg.cdn.loc.cc/?ch={name}&date={date}",
       "logo": "https://gh-proxy.com/https://raw.githubusercontent.com/fanmingming/live/main/tv/{name}.png"
