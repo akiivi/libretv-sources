@@ -2,30 +2,22 @@
 # -*- coding: utf-8 -*-
 """自建直播清单：福建移动本地 CDN，自己存一份 txt。
 
-为什么换（2026-12-28 电视实测定论，两轮返工）：
-  第 1 版用 fanmingming 全国聚合源，281 条里 271 条要鉴权：
-    188 条 channel-id/stbId、45 条 Authinfo、38 条 token。
-  实测咪咕云：302 到 cache.ott.wasulive.itv.cmvideo.cn 后就是
-  **403 + error code: 1034（鉴权失败）**，只能拉到 17 字节，
-  播放器永远卡在“2KB/s”转圈。这类源只认运营商机顶盒，普通宽带不行。
-  而且 cache.ott.* 在非移动 DNS 下会被解析到 1.1.1.1。
-
-  第 2 版改成福建本地 CDN，但 Actions 拉 Gitee 不稳定。
-
-  本版（第 3 版）：主源挂在 GitHub 上，Actions 必达
-    AkiraNyx/cctv-iptv —— 福建移动央视直播列表，
-    2026-11-20 在福建厦门移动 IPv4 上逐个过解码验过，20 路，
-    含 CCTV-4K / CCTV-16 4K（实测 2160p25，15~16 Mbps），
-    而且它自己每天跑 Actions 检测，死源会被换掉。
-  补源用 Gitee 的《福建PLTV移动CDN版》补齐卫视与地方台（raw → API 两级回退）。
-
-  两路都基于福建移动本地 CDN（*.hvs.fj.chinamobile.com），免机顶盒鉴权。
+关键结论（2026-12-28 实测定论）：
+  1. 全国聚合源（fanmingming）281 条里 271 条要机顶盒鉴权：
+     咪咕云 302 到 cache.ott.wasulive.itv.cmvideo.cn 后就是 403 +
+     error code: 1034，只回 17 字节，播放器永远卡 2KB/s。
+  2. 福建本地 CDN 有两条路，必须把「实测通过」那条排第一：
+       zterr.hvs.fj.chinamobile.com:6060  ← AkiraNyx 2026-11-20 在厦门移动
+                                            IPv4 上逐台解码验过，可信度最高
+       cmhiott.hvs.fj.chinamobile.com     ← Gitee 那份，未在中国家宽实测
+  3. 所以本脚本把 AkiraNyx 的 20 路（含 CCTV-4K / CCTV-16 4K 实测 2160p25
+     15~16Mbps）放在每个台的最前面，Gitee 那 250 条作为多码率备线排在后面。
 
 每天：
-  1. 拉央视主源 + 福建全套；
-  2. CCTV 组里 4K 台置顶，其余按台号；卫视/精品保持原名；
-  3. 一个 CCTV 都拿不到就不写（保留仓库里上一份，不拿半成品覆盖）；
-  4. 顺手把配置里指错的直播源改成自己的 live.txt。
+  1. 拉 AkiraNyx/cctv-iptv 的 cctv.m3u（GitHub，Actions 必达，每日自检）；
+  2. 拉 Gitee 《福建PLTV移动CDN版》补卫视与地方台（raw → API 两级回退）；
+  3. CCTV 组：4K 台置顶，其次实测通过的，再按台号与码率；
+  4. 一个 CCTV 都拿不到就不写（保留仓库上一份，不拿半成品覆盖）。
 """
 import base64
 import json
@@ -37,9 +29,7 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "live.txt"
 
-# 主源：福建移动央视（GitHub，每日自检，含真 4K）
 AK_M3U = "https://raw.githubusercontent.com/AkiraNyx/cctv-iptv/main/cctv.m3u"
-# 补源：福建 PLTV 移动 CDN 版（Gitee，含卫视与地方台）
 FJ_NAME = "%E7%A6%8F%E5%BB%BAPLTV%E7%A7%BB%E5%8A%A8CDN%E7%89%88.txt"
 FJ_RAW = "https://gitee.com/longzai2651/china-mobile-my-iptv/raw/master/" + FJ_NAME
 FJ_API = "https://gitee.com/api/v5/repos/longzai2651/china-mobile-my-iptv/contents/" + FJ_NAME
@@ -93,32 +83,30 @@ def parse_csv(text):
 
 
 def get_ak():
+    """实测过的 20 路，优先级 0。"""
     try:
-        rows = parse_m3u(fetch(AK_M3U))
-        print("  福建移动央视主源 → %d 条" % len(rows))
+        rows = [(nm, u, 0) for nm, u in parse_m3u(fetch(AK_M3U))]
+        print("  福建央视实测主源（zterr:6060）→ %d 条" % len(rows))
         return rows
     except Exception as e:
-        print("  [warn] 央视主源拉不到（%s）" % type(e).__name__)
+        print("  [warn] 主源拉不到（%s）" % type(e).__name__)
         return []
 
 
 def get_fj():
-    try:
-        rows = parse_csv(fetch(FJ_RAW, FJ_HEAD))
-        if len(rows) >= 80:
-            print("  福建全套（raw）→ %d 条" % len(rows))
-            return rows
-        print("  [warn] raw 只拿到 %d 条" % len(rows))
-    except Exception as e:
-        print("  [warn] raw 失败（%s），转 API" % type(e).__name__)
-    try:
-        j = json.loads(fetch(FJ_API, FJ_HEAD))
-        rows = parse_csv(base64.b64decode(j["content"]).decode("utf-8", "ignore"))
-        print("  福建全套（api）→ %d 条" % len(rows))
-        return rows
-    except Exception as e:
-        print("  [warn] API 也失败（%s）" % type(e).__name__)
-        return []
+    """Gitee 全量，优先级 1。"""
+    for tag, fn in (("raw", lambda: parse_csv(fetch(FJ_RAW, FJ_HEAD))),
+                    ("api", lambda: parse_csv(base64.b64decode(
+                        json.loads(fetch(FJ_API, FJ_HEAD))["content"]).decode("utf-8", "ignore")))):
+        try:
+            rows = fn()
+            if len(rows) >= 50:
+                print("  福建全套（%s）→ %d 条" % (tag, len(rows)))
+                return [(nm, u, 1) for nm, u in rows]
+            print("  [warn] %s 只给 %d 条" % (tag, len(rows)))
+        except Exception as e:
+            print("  [warn] %s 失败（%s）" % (tag, type(e).__name__))
+    return []
 
 
 def group_of(name):
@@ -129,7 +117,7 @@ def group_of(name):
     return "精品"
 
 
-def is4k(name, url):
+def is4k(name):
     return bool(re.search(r'4K|2160', name, re.I))
 
 
@@ -138,40 +126,38 @@ def ch_no(name):
     return int(m.group(1)) if m else 500
 
 
+def mbps(name):
+    m = re.search(r'(\d+)M(\d+)', name)
+    return int(m.group(1)) if m else 0
+
+
 def build_txt():
     rows = get_ak() + get_fj()
     seen, uniq = set(), []
-    for nm, u in rows:
-        if (nm, u) in seen:
+    for nm, u, src in rows:
+        if u in seen:
             continue
-        seen.add((nm, u))
-        uniq.append((nm, u))
+        seen.add(u)
+        uniq.append((nm, u, src))
 
     cctv = [r for r in uniq if group_of(r[0]) == "CCTV"]
     if len(cctv) < 8:
-        print("✗ 央视只拿到 %d 条，不写，保留仓库里上一份" % len(cctv))
+        print("✗ 央视只拿到 %d 条，不写，保留上一份" % len(cctv))
         return 0
 
     order = {"CCTV": 0, "卫视": 1, "精品": 2}
 
     def sort_key(r):
-        nm = r[0]
-        # CCTV 组：4K 台置顶，其余按台号
-        return (order[group_of(nm)],
-                0 if is4k(nm, r[1]) else 1,
-                ch_no(nm),
-                nm)
-
-    # 卫视/精品不参与 4K 置顶（保持原顺序）
-    def sort_key2(r):
-        g = group_of(r[0])
+        nm, u, src = r
+        g = group_of(nm)
         if g == "CCTV":
-            return (0, 0 if is4k(r[0], r[1]) else 1, ch_no(r[0]), r[0])
-        return (order[g], 0, 0, r[0])
+            # 4K 置顶 → 实测通过的优先 → 台号 → 码率降序
+            return (0, 0 if is4k(nm) else 1, src, ch_no(nm), -mbps(nm), nm)
+        return (order[g], 0, src, 0, 0, nm)
 
-    uniq.sort(key=sort_key2)
+    uniq.sort(key=sort_key)
     lines, last = [], None
-    for nm, u in uniq:
+    for nm, u, src in uniq:
         g = group_of(nm)
         if g != last:
             lines.append(g + ",#genre#")
@@ -179,8 +165,9 @@ def build_txt():
         lines.append(nm + "," + u)
     txt = "\n".join(lines) + "\n"
     OUT.write_text(txt, encoding="utf-8")
-    print("✓ live.txt：%d 条（央视 %d，4K %d）%d 字节"
-          % (len(uniq), len(cctv), sum(1 for r in uniq if is4k(r[0], r[1])), len(txt)))
+    print("✓ live.txt：%d 条（央视 %d，实测过的 %d，4K %d）%d 字节"
+          % (len(uniq), len(cctv), sum(1 for r in uniq if r[2] == 0),
+             sum(1 for r in uniq if is4k(r[0])), len(txt)))
     return len(uniq)
 
 
