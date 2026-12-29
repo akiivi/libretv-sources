@@ -3,7 +3,7 @@
 
 为什么需要它：check_sources.py 只做减法，源一个个死掉、列表迟早清空。
 这个脚本做加法，每天补一批新的活源进来；但只补缺不扩量——有 pruned 黑名单不回头，
-总量封顶 21 条，宁缺毋滥。
+总量封顶 26 条，宁缺毋滥。
 
 三条防呆：
 1. 已经在订阅里的、health.json 里失败过的、pruned_sources.json 里被家庭网络判死的，都不再重复加
@@ -25,9 +25,12 @@ CANDIDATES = [
     ("rss1126/libretv-sources", "main", "libretv-sources.json"),
     ("ljfbin2/tv-sources", "main", "sources.json"),
     ("jwscankuLv/LibreTV-sources", "main", "hd-sources.json"),
+    ("notoccupy2023-design/pingu-libretv-sources", "main", "libretv-sources.json"),
+    ("89170943hk/libretv-sources", "main", "sources.json"),
+    ("yrytm1/libretv-sources", "main", "libretv-sources.json"),
 ]
 
-MAX_TOTAL = 21     # 2026-12-29 家庭网络实测精简后上限：只补缺，不再扩张
+MAX_TOTAL = 26     # 2026-12-29 家庭网络实测：21 条保留，另新增 5 条直连达标的源
 UA = "Mozilla/5.0 (compatible; libretv-discovery/1.0)"
 
 

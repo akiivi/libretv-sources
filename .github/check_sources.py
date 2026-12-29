@@ -51,7 +51,7 @@ def search_url(raw):
     for suffix in ("/at/xml", "/at/json"):
         if base.endswith(suffix):
             base = base[: -len(suffix)]
-    if base.endswith(".php") or base.endswith(".php5"):
+    if base.endswith((".php", ".php5", ".html", ".json")):
         return base + "?ac=videolist&wd=" + KW
     return base.rstrip("/") + "/?ac=videolist&wd=" + KW
 

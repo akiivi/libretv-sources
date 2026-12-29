@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-29",
- "note": "2026-12-29 家庭网络实测剔除：接口失败/无法拉流/速度低于 0.15 Mbps；自动测活和补源不得再加回。",
+ "note": "2026-12-29 家庭网络实测剔除：接口失败/无法拉流/速度低于 0.15 Mbps；自动测活和补源不得再加回。360 hls 端点复核 0.94 Mbps 后已恢复，不在黑名单内。",
  "min_mbps": 0.15,
  "urls": [
   "https://api.wujinapi.com/api.php/provide/vod",
@@ -48,7 +48,6 @@
   "https://cj.ffzyapi.com/api.php/provide/vod",
   "http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/json/?ac=list",
   "http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8",
-  "https://360zy.com/api.php/seaxml/vod",
   "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/at/json",
   "https://caiji.moduapi.cc/api.php/provide/vod/from/mdm3u8",
   "https://api.juliang.live/api/provide/vod",

@@ -30,7 +30,7 @@
 | 直播源 | **4** | 跟 tvbox.json 同步刷新 |
 | 4K 专线 | **17** | `4k.json` |
 | 电影专线 | **54** | `movie.json`（4K + 电影采集） |
-| LibreTV 源 | **21** | `libretv-sources.json` |
+| LibreTV 源 | **26** | `libretv-sources.json` |
 | 观察名单 | **5** | 连续 3 天不通、已移出，恢复自动加回 |
 
 机器可读：`status.json` · 徽章：`badge.json`（shields.io endpoint）
@@ -60,6 +60,17 @@
 3. 直播单独一个框填 `list.txt`，电台填 `radio.txt`。
 
 **两个框别填反**：配置 / 接口吃 json，直播吃 txt / m3u。填反了就是一直转圈或者白屏。
+
+## 📺 LibreTV 怎么配
+
+- **网页里配**：设置 → 源管理 → 数据源订阅 → 粘贴上表「LibreTV 网页」那条地址 → 点「订阅」。已经订阅过的，点订阅条目上的 **⟳** 强制同步一次；点播源和直播源会一起导入。
+- **自建 Docker / Node 部署**：在 `.env` 里加一行，首次访问会自动导入。这里不要配 `HTTP_PROXY`——下面这些点播源都是家庭网络直连实测通过的：
+
+```env
+DEFAULT_SUBSCRIPTIONS=["https://gcore.jsdelivr.net/gh/akiivi/libretv-sources@main/libretv-sources.json"]
+```
+
+当前 LibreTV 点播源 **26 条**（新增 5 条直连好源，并把 360 资源换成更快的 hls 端点），直播源 **7 条**；点播不走代理。
 
 ## 📺 两个壳怎么分工
 

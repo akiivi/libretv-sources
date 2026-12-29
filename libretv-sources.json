@@ -24,8 +24,8 @@
    "url": "https://api.ffzyapi.com/api.php/provide/vod"
   },
   {
-   "name": "360资源",
-   "url": "https://360zy.com/api.php/provide/vod"
+   "name": "360资源(hls)",
+   "url": "https://360zy.com/api.php/seaxml/vod"
   },
   {
    "name": "360资源(镜像)",
@@ -86,6 +86,26 @@
   {
    "name": "itv_08",
    "url": "http://dyttzy5.tv/api.php/provide/vod"
+  },
+  {
+   "name": "爱奇艺资源",
+   "url": "https://iqiyizy.com/api.php/provide/vod"
+  },
+  {
+   "name": "非凡资源②",
+   "url": "https://yonghu.ffzyapi8.com/api.php/provide/vod/from/ffm3u8/at/json"
+  },
+  {
+   "name": "非凡资源③",
+   "url": "http://ffzy.tv/api.php/provide/vod"
+  },
+  {
+   "name": "淘片资源",
+   "url": "https://taopianapi.com/cjapi/mc10/vod/json.html"
+  },
+  {
+   "name": "天堂资源",
+   "url": "https://api.dyttcj.com/api.php/provide/vod"
   }
  ],
  "liveSources": [
