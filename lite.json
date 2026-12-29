@@ -31,8 +31,8 @@
       "changeable": 1,
       "ext": {
         "site": [
-          "http://go.sduc.store",
-          "http://sd.sduc.live"
+          "http://sd.sduc.live",
+          "http://go.sduc.store"
         ]
       },
       "timeout": 60,
@@ -67,8 +67,8 @@
       "changeable": 1,
       "ext": {
         "site": [
-          "https://woog.430520.xyz",
           "https://ogkk.nxog.eu.org",
+          "https://woog.430520.xyz",
           "https://woog.nxog.eu.org",
           "https://woog.nxog.fun"
         ]
