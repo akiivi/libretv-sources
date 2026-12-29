@@ -2,17 +2,18 @@
 """自动找新源：从几个公开的源清单仓库收集候选，测活后并入 libretv-sources.json。
 
 为什么需要它：check_sources.py 只做减法，源一个个死掉、列表迟早清空。
-这个脚本做加法，每天补一批新的活源进来。
+这个脚本做加法，每天补一批新的活源进来；但只补缺不扩量——有 pruned 黑名单不回头，
+总量封顶 21 条，宁缺毋滥。
 
 三条防呆：
-1. 已经在订阅里的、以及 health.json 里记着失败过的，都不再重复加
+1. 已经在订阅里的、health.json 里失败过的、pruned_sources.json 里被家庭网络判死的，都不再重复加
 2. 必须真的能搜出结果（复用 check_sources 的判定）才收
-3. 总量封顶，按 LibreTV 的上限留余量，不会无限膨胀
+3. 总量封顶（补缺不扩量），不会无限膨胀
 """
 import json, os, re, sys, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from check_sources import FILE, HEALTH, STRIKES, check_vod, probe
+from check_sources import FILE, HEALTH, STRIKES, check_vod, probe, load_pruned
 
 RAW = "https://raw.githubusercontent.com/{repo}/{branch}/{path}"
 PROXY = "https://gh-proxy.com/https://raw.githubusercontent.com/{repo}/{branch}/{path}"
@@ -26,7 +27,7 @@ CANDIDATES = [
     ("jwscankuLv/LibreTV-sources", "main", "hd-sources.json"),
 ]
 
-MAX_TOTAL = 90      # LibreTV 上限 100，留点余量
+MAX_TOTAL = 21     # 2026-12-29 家庭网络实测精简后上限：只补缺，不再扩张
 UA = "Mozilla/5.0 (compatible; libretv-discovery/1.0)"
 
 
@@ -104,8 +105,10 @@ def harvest(data):
 def main():
     cfg = json.load(open(FILE, encoding="utf-8"))
     health = json.load(open(HEALTH, encoding="utf-8")) if os.path.exists(HEALTH) else {}
+    pruned = load_pruned()
     known = {key_of(s["url"]) for s in cfg.get("sources", [])}
     known |= {key_of(u) for u in health}
+    known |= {key_of(u) for u in pruned}
 
     pool, seen = [], set(known)
     for repo, branch, path in CANDIDATES:
