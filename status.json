@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 21:03:46",
+  "updated_at": "2026-12-29 22:03:03",
   "timezone": "Asia/Shanghai",
   "ok": true,
   "summary": "83 站 · 4K 17 · 可搜 42",
@@ -14,7 +14,7 @@
     "min_4k": 11
   },
   "libretv": {
-    "sources": 21
+    "sources": 26
   },
   "quarantined": 5,
   "shards": [
