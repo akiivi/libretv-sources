@@ -19,7 +19,7 @@
 ## 📊 现在什么状态
 
 <!-- STATUS_START -->
-> 🕒 **最近一次构建**：2026-12-29 22:03（北京时间） · 状态：✅ 正常
+> 🕒 **最近一次构建**：2026-12-29 21:03（北京时间） · 状态：✅ 正常
 
 | 项目 | 数量 | 说明 |
 | --- | --- | --- |
@@ -50,8 +50,9 @@
 | 同名副本 | 配置 / 接口 | `https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/libretv-sources/main/newtv.json` |
 | 电视直播 | 直播 / 直播源 | `https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/list.txt` |
 | 电台广播 | 直播 / 直播源 | `https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/radio.txt` |
-| **LibreTV 网页** | 订阅源 | `https://gcore.jsdelivr.net/gh/akiivi/libretv-sources@main/libretv-sources.json` |
-| LibreTV 备用 | 订阅源 | `https://fastly.jsdelivr.net/gh/akiivi/libretv-sources@main/libretv-sources.json` |
+| **LibreTV 网页**（首选） | 订阅源 | `https://testingcf.jsdelivr.net/gh/akiivi/libretv-sources@main/libretv-sources.json` |
+| LibreTV 备用① | 订阅源 | `https://quantil.jsdelivr.net/gh/akiivi/libretv-sources@main/libretv-sources.json` |
+| LibreTV 备用② | 订阅源 | `https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/libretv-sources/main/libretv-sources.json` |
 
 ## 🚀 三步上手
 
@@ -63,11 +64,11 @@
 
 ## 📺 LibreTV 怎么配
 
-- **网页里配**：设置 → 源管理 → 数据源订阅 → 粘贴上表「LibreTV 网页」那条地址 → 点「订阅」。已经订阅过的，点订阅条目上的 **⟳** 强制同步一次；点播源和直播源会一起导入。
+- **网页里配**：设置 → 源管理 → 数据源订阅 → 粘贴上表「LibreTV 网页」那条 `testingcf` 地址 → 点「订阅」。已经订阅过的，换成这条新地址重新订阅（或点条目上的 **⟳** 强制同步）；点播源和直播源会一起导入。**以前填的 gcore / fastly 地址目前缓存还停在旧版 73 条，先别用。**
 - **自建 Docker / Node 部署**：在 `.env` 里加一行，首次访问会自动导入。这里不要配 `HTTP_PROXY`——下面这些点播源都是家庭网络直连实测通过的：
 
 ```env
-DEFAULT_SUBSCRIPTIONS=["https://gcore.jsdelivr.net/gh/akiivi/libretv-sources@main/libretv-sources.json"]
+DEFAULT_SUBSCRIPTIONS=["https://testingcf.jsdelivr.net/gh/akiivi/libretv-sources@main/libretv-sources.json"]
 ```
 
 当前 LibreTV 点播源 **26 条**（新增 5 条直连好源，并把 360 资源换成更快的 hls 端点），直播源 **7 条**；点播不走代理。
